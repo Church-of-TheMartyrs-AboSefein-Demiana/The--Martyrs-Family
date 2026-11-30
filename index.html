@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3825">
+<title>تسجيل الحضور - أسرة الشهداء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero">
+  <div class="cross">✝</div>
+  <h1>كنيسة أبي سيفين ودميانة</h1>
+  <p>مرحلة ثانوي · أسرة الشهداء</p>
+</div>
+<main>
+  <section class="card" id="login">
+    <h2>دخول المسؤول</h2>
+    <label for="pin">الرقم السري</label>
+    <input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري">
+    <button id="enter">دخول</button>
+  </section>
+
+  <section class="card hide" id="scanner">
+    <div class="date-badge" id="today"></div>
+    <h2>امسح كود الطالب</h2>
+    <div id="reader"></div>
+    <div id="res" class="msg" role="status"></div>
+    <h3 class="sub">حضروا اليوم: <span id="cnt">0</span></h3>
+    <ul id="list"></ul>
+    <button class="sec" id="out">خروج</button>
+  </section>
+</main>
+<footer>المسؤول: الأستاذ ريمون · remozizo86@gmail.com<br><a href="cards.html">إنشاء كروت QR للطلبة</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
