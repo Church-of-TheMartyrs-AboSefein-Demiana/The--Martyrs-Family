@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل في فعالية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero"><div class="cross">✝</div><h1>كنيسة أبي سيفين ودميانة</h1><p>مرحلة ثانوي · أسرة الشهداء</p></div>
+<main>
+  <section class="card" id="info"><div class="empty">جارٍ التحميل...</div></section>
+  <form class="card hide" id="form" onsubmit="return false">
+    <h2>استمارة التسجيل</h2>
+    <label for="nm">الاسم الثلاثي</label><input id="nm" autocomplete="name" maxlength="80">
+    <label for="cls">الفصل</label><select id="cls"></select>
+    <div id="paybox" class="hide">
+      <label>طريقة الدفع</label>
+      <div class="choices"><label><input type="radio" name="pm" value="كاش"><span>💵 كاش</span></label><label><input type="radio" name="pm" value="انستا باي"><span>📱 انستا باي</span></label></div>
+      <div id="shot" class="hide"><label for="img">صورة (سكرين شوت) التحويل</label><input id="img" type="file" accept="image/*"><img id="prev" class="prev hide" alt=""></div>
+    </div>
+    <button id="go">تأكيد التسجيل</button>
+    <div id="res" class="msg" role="status"></div>
+  </form>
+  <a class="btn" href="index.html">← كل الفعاليات</a>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id"); let ev = null, image = "";
+function compress(f) { return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(f);
+  im.onload = () => { const s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = im.width * s; c.height = im.height * s; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const url = c.toDataURL("image/jpeg", .72); $("prev").src = url; $("prev").classList.remove("hide"); ok(url.split(",")[1]); };
+  im.onerror = no; im.src = u; }); }
+const show = (t, c) => { $("res").className = "msg " + c; $("res").textContent = t; };
+(async () => {
+  const info = $("info"); info.textContent = "";
+  try {
+    const d = await api({ action: "events" }); ev = (d.events || []).find(x => x.id === id);
+    if (!ev) return info.append(el("div", "empty", "هذه الفعالية غير موجودة أو تم إغلاق التسجيل"));
+    const price = Number(ev.price) || 0;
+    info.append(el("span", "badge", icon(ev.type) + " " + ev.type), el("h2", "left", ev.title),
+      el("div", "meta", "📅 " + fmtDate(ev.date)), ...(ev.place ? [el("div", "meta", "📍 " + ev.place)] : []),
+      el("div", "price", price > 0 ? "السعر: " + price + " جنيه" : "مجاناً"), el("p", "details", ev.details));
+    if (price > 0 && ev.payNote) info.append(el("div", "note-box", "💳 " + ev.payNote));
+    $("cls").innerHTML = '<option value="">اختر الفصل</option>'; (d.classes || []).forEach(c => $("cls").append(new Option(c, c)));
+    $("form").classList.remove("hide"); if (price > 0) $("paybox").classList.remove("hide");
+  } catch (e) { info.append(el("div", "empty", "تعذر التحميل، حاول مرة أخرى")); }
+})();
+document.querySelectorAll("[name=pm]").forEach(r => r.onchange = () => $("shot").classList.toggle("hide", r.value !== "انستا باي"));
+$("img").onchange = async e => { image = ""; if (e.target.files[0]) try { image = await compress(e.target.files[0]); } catch (x) { show("تعذر قراءة الصورة", "err"); } };
+$("go").onclick = async () => {
+  const name = $("nm").value.trim().replace(/\s+/g, " "), cls = $("cls").value, pm = (document.querySelector("[name=pm]:checked") || {}).value || "";
+  const paid = Number(ev.price) > 0;
+  if (name.split(" ").length < 2) return show("اكتب الاسم ثنائي على الأقل", "err");
+  if (!cls) return show("اختر الفصل", "err");
+  if (paid && !pm) return show("اختر طريقة الدفع", "err");
+  if (paid && pm === "انستا باي" && !image) return show("ارفع صورة التحويل", "err");
+  $("go").disabled = true; show("جارٍ الإرسال...", "");
+  try {
+    const d = await post({ action: "register", eventId: id, name, cls, pay: paid ? pm : "مجاناً", image: pm === "انستا باي" ? image : "" });
+    if (d.status === "ok") { $("form").innerHTML = ""; $("form").append(el("div", "msg ok", "✓ تم تسجيلك يا " + name.split(" ")[0] + " – ربنا يبارك حياتك"), el("p", "meta center", "سيتم مراجعة الدفع من المسؤول"));  return; }
+    const m = { dup: "تم تسجيل هذا الاسم من قبل", closed: "تم إغلاق التسجيل", needimage: "ارفع صورة التحويل", toobig: "الصورة كبيرة، جرّب صورة أخرى" };
+    show(m[d.status] || "حصل خطأ، حاول مرة أخرى", "err");
+  } catch (e) { show("تأكد من الإنترنت وحاول مرة أخرى", "err"); }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>

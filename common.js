@@ -1,0 +1,8 @@
+const $ = id => document.getElementById(id);
+function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+const ICONS = { "رحلة": "🚌", "مؤتمر": "✝️", "نشاط": "🎉", "اجتماع": "📅" };
+const icon = t => ICONS[t] || "📌";
+function fmtDate(s) { try { return new Date(s + "T00:00:00").toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) { return s; } }
+function chk() { if (SCRIPT_URL.includes("PASTE_YOUR")) throw new Error("config"); }
+async function api(p) { chk(); return (await fetch(SCRIPT_URL + "?" + new URLSearchParams(p))).json(); }
+async function post(b) { chk(); return (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(b) })).json(); }
