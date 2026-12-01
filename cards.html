@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Student QR Cards</title>
+<title>QR Cards</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="wide noprint">
   <section class="card">
-    <h2>Student QR Cards</h2>
+    <h2>QR Cards</h2>
     <a class="btn" href="teacher.html">← Back to menu</a>
     <button id="load">Load names from the sheet</button>
     <div id="res" class="msg"></div>
@@ -34,7 +34,7 @@ function draw() {
   $("cards").innerHTML = "";
   kids.filter(k => !f || k.cls === f).forEach(k => {
     const c = document.createElement("div"); c.className = "idcard";
-    c.innerHTML = '<div class="ch">✝ St. Abu Sefein & St. Damiana Church<br><small>Martyrs Family · High School</small></div><div class="q"></div><div class="nm"></div><small class="cl"></small>';
+    c.innerHTML = '<div class="ch">✝ St. Abu Sefein & St. Damiana Church<br><small>Martyrs Family</small></div><div class="q"></div><div class="nm"></div><small class="cl"></small>';
     c.querySelector(".nm").textContent = k.name;
     c.querySelector(".cl").textContent = k.cls;
     $("cards").appendChild(c);
@@ -52,7 +52,7 @@ $("load").onclick = async () => {
     const cls = [...new Set(kids.map(k => k.cls).filter(Boolean))];
     $("cls").innerHTML = '<option value="">All classes (' + kids.length + ')</option>' + cls.map(c => '<option>' + c + '</option>').join("");
     $("tools").classList.remove("hide");
-    $("res").className = "msg ok"; $("res").textContent = "Loaded " + kids.length + " students";
+    $("res").className = "msg ok"; $("res").textContent = "Loaded " + kids.length + "ones";
     draw();
   } catch (e) { $("res").className = "msg err"; $("res").textContent = "Couldn't load: " + (e.name === "TypeError" ? "connection to the script was refused (check the setting Who has access = Anyone)" : "unexpected response from the script"); }
 };
