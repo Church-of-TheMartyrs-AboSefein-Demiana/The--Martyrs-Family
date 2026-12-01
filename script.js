@@ -4,7 +4,7 @@ const now = new Date();
 const day = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
 $("today").textContent = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
-const tn = localStorage.getItem("tname"); if (tn) $("today").textContent += " · Teacher " + tn;
+const tn = localStorage.getItem("tname"); if (tn) $("today").textContent += " · " + tn;
 let token = localStorage.getItem("token") || "";
 let scanner = null, lastName = "", lastTime = 0, busy = false;
 let today = [];
