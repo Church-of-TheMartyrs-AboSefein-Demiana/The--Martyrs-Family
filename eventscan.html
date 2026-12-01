@@ -65,7 +65,7 @@ function draw() {
     if (!l.length) return box.append(el("div", "empty", "Nobody yet"));
     l.forEach(x => {
       const r = el("div", "row"), t = el("div", "", x.name), tm = (x.time || "").split(" ");
-      t.append(el("div", "meta", x.cls + " · 📅 " + (tm[0] ? fmtDate(tm[0]) : "") + " ⏰ " + fmtTime(tm[1]) + " · 👤 Scanned by Teacher " + x.by));
+      t.append(el("div", "meta", x.cls + " · 📅 " + (tm[0] ? fmtDate(tm[0]) : "") + " ⏰ " + fmtTime(tm[1]) + " · 👤 Scanned by " + x.by));
       const b = el("button", "sm sec", "Delete"); b.onclick = async () => {
         if (!confirm("Delete payment record for " + x.name + "?")) return; b.disabled = true;
         const d = await api({ action: "unpay", token, id, code: x.code }); if (d.status === "ok") refreshPaid(); else b.disabled = false;
