@@ -13,8 +13,6 @@
   <section class="card">
     <h2>كروت QR للطلبة</h2>
     <a class="btn" href="teacher.html">← رجوع للقائمة</a>
-    <label for="pin">الرقم السري</label>
-    <input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري">
     <button id="load">تحميل الأسماء من الشيت</button>
     <div id="res" class="msg"></div>
     <div id="tools" class="hide">
@@ -30,7 +28,7 @@
 <script>
 const $ = id => document.getElementById(id);
 let kids = [];
-$("pin").value = localStorage.getItem("pin") || "";
+const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
 function draw() {
   const f = $("cls").value;
   $("cards").innerHTML = "";
@@ -47,9 +45,9 @@ $("load").onclick = async () => {
   $("res").className = "msg"; $("res").textContent = "جارٍ التحميل...";
   if (SCRIPT_URL.includes("PASTE_YOUR")) { $("res").className = "msg err"; $("res").textContent = "ملف config.js على GitHub لم يتم تحديثه برابط السكريبت"; return; }
   try {
-    const r = await fetch(SCRIPT_URL + "?action=list&pin=" + encodeURIComponent($("pin").value.trim()));
+    const r = await fetch(SCRIPT_URL + "?action=list&token=" + encodeURIComponent(token));
     const d = await r.json();
-    if (d.status !== "ok") { $("res").className = "msg err"; $("res").textContent = "الرقم السري غير صحيح"; return; }
+    if (d.status !== "ok") { localStorage.removeItem("token"); location.href = "teacher.html"; return; }
     kids = d.children;
     const cls = [...new Set(kids.map(k => k.cls).filter(Boolean))];
     $("cls").innerHTML = '<option value="">كل الفصول (' + kids.length + ')</option>' + cls.map(c => '<option>' + c + '</option>').join("");

@@ -82,7 +82,7 @@ main.wide{max-width:560px;margin-top:20px}
 @media print{.noprint,footer{display:none}body{background:#fff}#cards{grid-template-columns:repeat(3,1fr);padding:0}}
 select{width:100%;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--beige-300);background:#fff;color:var(--brown-900);margin-bottom:6px}
 .idcard .cl{display:block;color:var(--brown-500)}
-a.btn{display:block;width:100%;margin:0 0 16px;padding:14px;border-radius:14px;text-align:center;text-decoration:none;font-weight:700;font-size:17px;color:var(--brown-700);border:2px solid var(--brown-500);background:transparent;transition:transform .15s}
+a.btn{display:block;width:100%;margin:0 0 16px;padding:14px;border-radius:14px;text-align:center;text-decoration:none;font-weight:700;font-size:17px;color:var(--brown-700);border:2px solid var(--brown-500);background:var(--beige-100);box-shadow:0 6px 14px rgba(59,36,22,.18);transition:transform .15s}
 a.btn:active{transform:scale(.98)}
 
 /* events */
@@ -127,3 +127,10 @@ main{padding-bottom:10px}
 button.chip{width:auto;margin:0;border:2px solid transparent;font-weight:400;font-size:13px;color:var(--brown-900);background:var(--beige-200);box-shadow:none;padding:3px 10px;border-radius:10px}
 button.chip.on{border-color:var(--brown-500);background:var(--beige-300)}
 button.chip.zero{opacity:.55}
+
+/* تاريخ/شهر: يمنع خروج الحقل عن حدود الكارت (خصوصًا على الآيفون) */
+input[type=date],input[type=month]{display:block;-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:54px;text-align:right}
+input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:right;min-width:0}
+.grid2>div{min-width:0}
+a.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none}
+.link{display:block;width:100%;margin-top:12px;background:none;border:0;box-shadow:none;color:var(--brown-500);font-size:15px;font-weight:600;text-decoration:underline;padding:6px}
