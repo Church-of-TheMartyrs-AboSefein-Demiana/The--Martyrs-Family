@@ -135,5 +135,5 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 a.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none}
 .link{display:block;width:100%;margin-top:12px;background:none;border:0;box-shadow:none;color:var(--brown-500);font-size:15px;font-weight:600;text-decoration:underline;padding:6px}
 
-/* لون اسم المسؤول بعد تسجيل الدخول - غيّر اللون من هنا */
-.title .tname{color:#9b2c1f;font-weight:700}
+/* لون جملة الترحيب بعد تسجيل الدخول: نفس لون "أسرة الشهداء · ثانوي" */
+#hi{color:var(--beige-300)}
