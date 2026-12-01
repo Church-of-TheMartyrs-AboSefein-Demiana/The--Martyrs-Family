@@ -26,7 +26,6 @@ function beep() {
 }
 
 function extractCode(text) {
-  // Accepts the student code directly, or the old Google Form QR
   const m = text.match(/entry\.473650946=(\d+)/) || text.match(/^\s*(\d{4,8})\s*$/);
   return m ? m[1] : null;
 }
@@ -35,7 +34,7 @@ async function onScan(text) {
   if (busy) return;
   if (SCRIPT_URL.includes("PASTE_YOUR")) return show("config.js has not been updated with the script link", "err");
   const code = extractCode(text);
-  if (!code) return show("This is not a student code", "err");
+  if (!code) return show("This is not a code", "err");
   if (code === lastName && Date.now() - lastTime < 4000) return;
   lastName = code; lastTime = Date.now(); busy = true;
   try {
