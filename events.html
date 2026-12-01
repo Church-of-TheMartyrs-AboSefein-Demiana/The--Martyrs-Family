@@ -22,7 +22,7 @@
     <label for="t_place">Place</label><input id="t_place" maxlength="100">
     <label for="t_price">Price (EGP)</label><input id="t_price" type="number" inputmode="numeric" min="0" value="0">
     <label for="t_details">Details</label><textarea id="t_details" rows="4" placeholder="Time, meeting point, what they should bring..."></textarea>
-    <button id="saveEv">Save event</button><div id="eres" class="msg"></div>
+    <button id="saveEv">Save event</button><button type="button" class="link hide" id="cancelEv">Cancel editing</button><div id="eres" class="msg"></div>
   </form>
   <h2 class="title">My events</h2><div id="evs"></div>
 </main>
@@ -43,7 +43,7 @@ async function load() {
         el("div", "price", paid ? ev.price + " EGP" : "Free"));
       if (ev.details) c.append(el("p", "details", ev.details));
       c.append(el("div", "meta", "✅ Number paid: " + (ev.count || 0) + (paid ? " · Total: " + ev.total + " EGP" : "")));
-      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 Scan who paid"), b2 = el("button", "sm sec", on ? "Close payments" : "Reopen payments"), b3 = el("button", "sm sec danger", "🗑️ Delete event");
+      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 Scan who paid"), b2 = el("button", "sm sec", on ? "Close payments" : "Reopen payments"), b3 = el("button", "sm sec danger", "🗑️ Delete event"), b4 = el("button", "sm sec", "✏️ Edit");
       b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
       b2.onclick = async () => { b2.disabled = true; await api({ action: "toggle", token, id: ev.id }); load(); };
       b3.onclick = async () => {
@@ -52,19 +52,47 @@ async function load() {
         try { const d = await api({ action: "deleteEvent", token, id: ev.id }); if (d.status !== "ok") throw 0; load(); }
         catch (x) { b3.disabled = false; alert("Couldn't delete the event. Try again"); }
       };
-      r.append(b1, b2, b3); c.append(r); box.append(c);
+      b4.onclick = () => { setMode(ev); $("evForm").classList.remove("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
+      r.append(b1, b4, b2, b3); c.append(r); box.append(c);
     });
   } catch (e) { box.textContent = "Couldn't load. Try again"; }
 }
-$("newEv").onclick = () => { $("evForm").classList.toggle("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
+let editId = null;
+function setMode(ev) {
+  editId = ev ? ev.id : null;
+  document.querySelector("#evForm h2").textContent = ev ? "Edit event" : "New event";
+  $("saveEv").textContent = ev ? "Save changes" : "Save event";
+  $("cancelEv").classList.toggle("hide", !ev);
+  $("eres").textContent = ""; $("eres").className = "msg";
+  if (ev) {
+    if (![...$("t_type").options].some(o => o.value === ev.type)) $("t_type").add(new Option(ev.type, ev.type));
+    $("t_type").value = ev.type; $("t_title").value = ev.title; $("t_date").value = ev.date;
+    $("t_place").value = ev.place || ""; $("t_price").value = ev.price || "0"; $("t_details").value = ev.details || "";
+  } else {
+    ["t_title", "t_date", "t_place", "t_details"].forEach(i => $(i).value = ""); $("t_price").value = "0"; $("t_type").selectedIndex = 0;
+  }
+}
+$("newEv").onclick = () => {
+  if (editId) { setMode(null); $("evForm").classList.remove("hide"); }
+  else $("evForm").classList.toggle("hide");
+  $("evForm").scrollIntoView({ behavior: "smooth" });
+};
+$("cancelEv").onclick = () => { setMode(null); $("evForm").classList.add("hide"); };
 $("saveEv").onclick = async () => {
   const e = $("eres"), v = i => $(i).value.trim();
   if (!v("t_title") || !v("t_date")) { e.className = "msg err"; e.textContent = "Enter the title and date"; return; }
   $("saveEv").disabled = true;
+  const body = { token, type: v("t_type"), title: v("t_title"), date: v("t_date"), place: v("t_place"), price: v("t_price") || "0", details: v("t_details") };
   try {
-    const d = await post({ action: "createEvent", token, type: v("t_type"), title: v("t_title"), date: v("t_date"), place: v("t_place"), price: v("t_price") || "0", details: v("t_details") });
-    if (d.status !== "ok") throw 0;
-    e.className = "msg ok"; e.textContent = "✓ Event saved"; ["t_title", "t_date", "t_place", "t_details"].forEach(i => $(i).value = ""); $("t_price").value = "0"; load();
+    if (editId) {
+      const d = await post({ action: "updateEvent", id: editId, ...body });
+      if (d.status !== "ok") throw 0;
+      setMode(null); $("evForm").classList.add("hide"); load();
+    } else {
+      const d = await post({ action: "createEvent", ...body });
+      if (d.status !== "ok") throw 0;
+      setMode(null); e.className = "msg ok"; e.textContent = "✓ Event saved"; load();
+    }
   } catch (x) { e.className = "msg err"; e.textContent = "Something went wrong. Try again"; }
   $("saveEv").disabled = false;
 };
