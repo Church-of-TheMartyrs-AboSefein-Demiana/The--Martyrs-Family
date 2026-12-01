@@ -140,3 +140,6 @@ a.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none}
 
 /* hide the sign-in form while a saved sign-in is being checked */
 .auth #login{display:none}
+
+/* delete button */
+.danger{color:var(--err);border-color:var(--err)}
