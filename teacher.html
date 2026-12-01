@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3825">
+<title>أسرة الشهداء - المسؤولون</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero"><div class="cross">✝</div><h1>كنيسة أبي سيفين ودميانة</h1><p>أسرة الشهداء · ثانوي · للمسؤولين فقط</p></div>
+<main>
+  <section class="card" id="login">
+    <h2>دخول المسؤول</h2><label for="pin">الرقم السري</label>
+    <input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري"><button id="enter">دخول</button><div id="lres" class="msg"></div>
+  </section>
+  <div id="menu" class="hide">
+    <p class="title" id="hi"></p>
+    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>تسجيل الحضور</b><small>امسح كود الطالب بالكاميرا (يوم الخميس)</small></span></a>
+    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>الفعاليات</b><small>رحلة، مؤتمر... أنشئ فعالية وامسح كود من دفع</small></span></a>
+    <a class="btn" href="report.html">📊 تقرير حضور الطلبة (الشهر والسنة)</a>
+    <a class="btn" href="cards.html">🖨️ طباعة كروت QR للطلبة</a>
+    <button class="sec" id="out">تسجيل خروج</button>
+  </div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+let pin = localStorage.getItem("pin") || "";
+const ls = (t, c) => { $("lres").className = "msg " + c; $("lres").textContent = t; };
+async function enter() {
+  let d;
+  try { d = await api({ action: "ping", pin }); } catch (e) { return ls("تعذر الاتصال بالسكريبت", "err"); }
+  if (d.status !== "ok") { localStorage.removeItem("pin"); return ls("الرقم السري غير صحيح", "err"); }
+  localStorage.setItem("tname", d.name); localStorage.setItem("pin", pin);
+  $("hi").textContent = "أهلاً أستاذ " + d.name + " 👋"; $("login").classList.add("hide"); $("menu").classList.remove("hide");
+}
+$("enter").onclick = () => { pin = $("pin").value.trim(); if (pin) enter(); };
+$("pin").onkeydown = e => { if (e.key === "Enter") $("enter").click(); };
+$("out").onclick = () => { localStorage.removeItem("pin"); localStorage.removeItem("tname"); location.reload(); };
+if (pin) enter();
+</script>
+</body>
+</html>

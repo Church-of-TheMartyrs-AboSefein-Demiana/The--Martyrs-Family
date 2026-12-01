@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3825">
+<title>الفعاليات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero"><div class="cross">🗓️</div><h1>الفعاليات</h1><p>أسرة الشهداء · ثانوي</p></div>
+<main>
+  <a class="btn" href="teacher.html">← رجوع للقائمة</a>
+  <button id="newEv">➕ إنشاء فعالية جديدة</button>
+  <form class="card hide" id="evForm" onsubmit="return false">
+    <h2>فعالية جديدة</h2>
+    <label for="t_type">النوع</label><select id="t_type"><option>رحلة</option><option>مؤتمر</option><option>نشاط</option><option>اجتماع</option><option>أخرى</option></select>
+    <label for="t_title">العنوان</label><input id="t_title" maxlength="100" placeholder="مثال: رحلة دير الأنبا بيشوي">
+    <label for="t_date">التاريخ</label><input id="t_date" type="date">
+    <label for="t_place">المكان (اختياري)</label><input id="t_place" maxlength="100">
+    <label for="t_price">السعر بالجنيه (0 لو مجاني)</label><input id="t_price" type="number" inputmode="numeric" min="0" value="0">
+    <label for="t_details">التفاصيل</label><textarea id="t_details" rows="4" placeholder="الميعاد، مكان التجمع، ماذا يحضر الطالب..."></textarea>
+    <button id="saveEv">حفظ الفعالية</button><div id="eres" class="msg"></div>
+  </form>
+  <h2 class="title">فعالياتي</h2><div id="evs"></div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+const pin = localStorage.getItem("pin") || ""; if (!pin) location.href = "teacher.html";
+async function load() {
+  const box = $("evs"); box.textContent = "جارٍ التحميل...";
+  try {
+    const d = await api({ action: "events", pin });
+    if (d.status === "badpin") { localStorage.removeItem("pin"); return location.href = "teacher.html"; }
+    const list = d.events || []; box.textContent = "";
+    if (!list.length) return box.append(el("div", "empty", "لا توجد فعاليات بعد"));
+    list.forEach(ev => {
+      const c = el("div", "card"), on = ev.active === "1", paid = Number(ev.price) > 0;
+      c.append(el("span", "badge", icon(ev.type) + " " + ev.type + (on ? "" : " · المسح متوقف")), el("h3", "", ev.title),
+        el("div", "meta", "📅 " + fmtDate(ev.date) + (ev.place ? " · 📍 " + ev.place : "")),
+        el("div", "price", paid ? ev.price + " جنيه" : "مجاناً"));
+      if (ev.details) c.append(el("p", "details", ev.details));
+      c.append(el("div", "meta", "✅ عدد من دفع: " + (ev.count || 0) + (paid ? " · الإجمالي: " + ev.total + " جنيه" : "")));
+      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 مسح من دفع"), b2 = el("button", "sm sec", on ? "إيقاف المسح" : "تفعيل المسح");
+      b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
+      b2.onclick = async () => { b2.disabled = true; await api({ action: "toggle", pin, id: ev.id }); load(); };
+      r.append(b1, b2); c.append(r); box.append(c);
+    });
+  } catch (e) { box.textContent = "تعذر التحميل، حاول مرة أخرى"; }
+}
+$("newEv").onclick = () => { $("evForm").classList.toggle("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
+$("saveEv").onclick = async () => {
+  const e = $("eres"), v = i => $(i).value.trim();
+  if (!v("t_title") || !v("t_date")) { e.className = "msg err"; e.textContent = "اكتب العنوان والتاريخ"; return; }
+  $("saveEv").disabled = true;
+  try {
+    const d = await post({ action: "createEvent", pin, type: v("t_type"), title: v("t_title"), date: v("t_date"), place: v("t_place"), price: v("t_price") || "0", details: v("t_details") });
+    if (d.status !== "ok") throw 0;
+    e.className = "msg ok"; e.textContent = "✓ تم حفظ الفعالية"; ["t_title", "t_date", "t_place", "t_details"].forEach(i => $(i).value = ""); $("t_price").value = "0"; load();
+  } catch (x) { e.className = "msg err"; e.textContent = "حصل خطأ، حاول مرة أخرى"; }
+  $("saveEv").disabled = false;
+};
+load();
+</script>
+</body>
+</html>
