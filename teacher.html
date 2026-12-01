@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#5a3825">
-<title>Martyrs Family - Teachers</title>
+<title>Martyrs Family</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>if (localStorage.getItem("token")) document.documentElement.classList.add("auth");</script>
 </head>
 <body>
-<div class="hero"><div class="cross">✝</div><h1>St. Abu Sefein & St. Damiana Church</h1><p>Martyrs Family · High School · Teachers only</p></div>
+<div class="hero"><div class="cross">✝</div><h1>St. Abu Sefein & St. Damiana Church</h1><p>Martyrs Family</p></div>
 <main>
   <form class="card" id="login" onsubmit="return false">
     <h2>Sign in</h2>
@@ -44,10 +44,10 @@
   </form>
   <div id="menu" class="hide">
     <p class="title" id="hi"></p>
-    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>Take attendance</b><small>Scan the student's code with the camera (Thursday)</small></span></a>
-    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>Events</b><small>Trips, conferences... create an event and scan who paid</small></span></a>
-    <a class="btn" href="report.html">📊 Student attendance report (month & year)</a>
-    <a class="btn" href="cards.html">🖨️ Print student QR cards</a>
+    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>Take attendance</b><small>Scan the code</small></span></a>
+    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>Events</b><small>create an event and scan who paid</small></span></a>
+    <a class="btn" href="report.html">📊 Attendance report (month & year)</a>
+    <a class="btn" href="cards.html">🖨️ Print QR cards</a>
     <button class="sec" id="out">Sign out</button>
   </div>
 </main>
@@ -56,7 +56,7 @@
 let token = localStorage.getItem("token") || "", fEmail = "";
 const msg = (id, t, c) => { $(id).className = "msg " + c; $(id).textContent = t; };
 const view = v => (document.documentElement.classList.remove("auth"), ["login", "forgot", "menu"]).forEach(x => $(x).classList.toggle("hide", x !== v));
-function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "Welcome, Teacher "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
+function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "Welcome, "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
 async function check() {
   try {
     const d = await api({ action: "ping", token });
