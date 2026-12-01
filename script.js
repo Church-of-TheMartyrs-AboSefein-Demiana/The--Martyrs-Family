@@ -8,6 +8,8 @@ const tn = localStorage.getItem("tname"); if (tn) $("today").textContent += " ·
 let token = localStorage.getItem("token") || "";
 let scanner = null, lastName = "", lastTime = 0, busy = false;
 let present = [], roster = [], tab = "p";
+const bdi = s => { const b = document.createElement("bdi"); b.textContent = s; return b; };
+let confirmCode = null;
 const api = p => fetch(SCRIPT_URL + "?" + new URLSearchParams(p)).then(r => r.json());
 
 function show(text, type) { $("res").className = "msg " + type; $("res").textContent = text; }
@@ -53,9 +55,16 @@ function draw() {
     if (!pl.length) return box.append(el("div", "empty", present.length ? "No match" : "Nobody yet"));
     pl.forEach(x => {
       const r = el("div", "row"), t = el("div", "", x.name);
-      t.append(el("div", "meta", (x.cls ? x.cls + " · " : "") + "⏰ " + fmt12(x.time)));
-      const b = el("button", "sm sec danger", "Undo"); b.onclick = () => undo(x, b);
-      r.append(t, b); box.append(r);
+      const m = el("div", "meta"); if (x.cls) m.append(bdi(x.cls), " · "); m.append("⏰ " + fmt12(x.time)); t.append(m);
+      if (confirmCode === x.code) {
+        const yes = el("button", "sm sec danger", "Remove"), no = el("button", "sm sec", "Keep"), g = el("div", "btns"); g.style.marginTop = "0";
+        yes.onclick = () => undo(x, yes); no.onclick = () => { confirmCode = null; draw(); };
+        g.append(yes, no); r.append(t, g);
+      } else {
+        const b = el("button", "sm sec danger", "Undo"); b.onclick = () => { confirmCode = x.code; draw(); };
+        r.append(t, b);
+      }
+      box.append(r);
     });
   } else {
     if (!nl.length) return box.append(el("div", "empty", !roster.length ? "No students" : roster.some(k => !codes.has(k.code)) ? "No match" : "Everyone is here ✓"));
@@ -63,14 +72,14 @@ function draw() {
   }
 }
 async function undo(x, b) {
-  if (!confirm("Remove today's attendance for " + x.name + "?")) return;
-  b.disabled = true;
+  b.disabled = true; confirmCode = null;
   try {
     const d = await api({ action: "unscan", token, code: x.code });
     if (d.status === "badtoken") return logout();
     if (d.status === "ok") { present = present.filter(p => p.code !== x.code); lastName = ""; show("Removed: " + x.name, "ok"); draw(); }
     else { b.disabled = false; show("Couldn't remove. Try again", "err"); refreshToday(); }
   } catch (e) { b.disabled = false; show("Check your internet and try again", "err"); }
+  const v = document.querySelector("#reader video"); if (v && v.paused) v.play().catch(() => {});
 }
 
 async function onScan(text) {
