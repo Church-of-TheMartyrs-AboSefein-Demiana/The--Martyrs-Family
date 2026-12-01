@@ -22,15 +22,15 @@
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
-const pin = localStorage.getItem("pin") || ""; if (!pin) location.href = "teacher.html";
+const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
 let kids = [], mDays = 0, yDays = 0;
 const MN = [...Array(12)].map((_, i) => new Date(2000, i, 1).toLocaleDateString("ar-EG", { month: "long" }));
 const n = new Date(); $("mo").value = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
 async function load() {
   if (!$("mo").value) return; $("list").textContent = "جارٍ التحميل...";
   try {
-    const d = await api({ action: "report", pin, month: $("mo").value });
-    if (d.status === "badpin") { localStorage.removeItem("pin"); return location.href = "teacher.html"; }
+    const d = await api({ action: "report", token, month: $("mo").value });
+    if (d.status === "badtoken") { localStorage.removeItem("token"); return location.href = "teacher.html"; }
     kids = d.children; mDays = d.mDays; yDays = d.yDays;
     const cur = $("cls").value; $("cls").innerHTML = '<option value="">كل الفصول</option>';
     [...new Set(kids.map(k => k.cls).filter(Boolean))].forEach(c => $("cls").append(new Option(c, c))); $("cls").value = cur; draw();
@@ -52,7 +52,7 @@ function draw() {
 async function open(k, det, year, mo) {
   if (det.dataset.on) return det.classList.toggle("hide"); det.dataset.on = 1; det.classList.remove("hide"); det.textContent = "جارٍ التحميل...";
   try {
-    const d = await api({ action: "child", pin, code: k.code, year }); det.textContent = "";
+    const d = await api({ action: "child", token, code: k.code, year }); det.textContent = "";
     const by = [...Array(12)].map(() => 0); d.rec.forEach(x => by[+x.d.slice(5, 7) - 1]++);
     let sel = mo; // "YYYY-MM" أو "all"
     const tabs = el("div", "tabs"), bM = el("button", "sm"), bY = el("button", "sm"), chips = el("div", "chips"),
