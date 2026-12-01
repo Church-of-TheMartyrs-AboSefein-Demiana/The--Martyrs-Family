@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3825">
+<title>أسرة الشهداء - المسؤولون</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero"><div class="cross">✝</div><h1>كنيسة أبي سيفين ودميانة</h1><p>أسرة الشهداء · ثانوي · للمسؤولين فقط</p></div>
+<main>
+  <form class="card" id="login" onsubmit="return false">
+    <h2>تسجيل الدخول</h2>
+    <label for="em">البريد الإلكتروني</label>
+    <input id="em" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" dir="ltr">
+    <button id="enter" type="submit">دخول</button>
+    <button type="button" class="link" id="toForgot">نسيت كلمة السر؟ / أول مرة؟ أنشئ كلمة سر</button>
+    <div id="lres" class="msg"></div>
+  </form>
+  <form class="card hide" id="forgot" onsubmit="return false">
+    <h2>إنشاء / استرجاع كلمة السر</h2>
+    <div id="step1">
+      <p class="meta center">اكتب بريدك المسجل وسنرسل لك كود من 6 أرقام</p>
+      <label for="fem">البريد الإلكتروني</label>
+      <input id="fem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
+      <button id="sendCode" type="submit">إرسال الكود</button>
+    </div>
+    <div id="step2" class="hide">
+      <p class="meta center">تم إرسال الكود لبريدك (راجع الـ Spam لو لم يظهر)</p>
+      <label for="code">الكود</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6">
+      <label for="np">كلمة السر الجديدة (6 أحرف على الأقل)</label>
+      <input id="np" type="password" autocomplete="new-password" dir="ltr">
+      <button id="saveNp" type="submit">حفظ كلمة السر</button>
+    </div>
+    <button type="button" class="link" id="toLogin">← رجوع لتسجيل الدخول</button>
+    <div id="fres" class="msg"></div>
+  </form>
+  <div id="menu" class="hide">
+    <p class="title" id="hi"></p>
+    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>تسجيل الحضور</b><small>امسح كود الطالب بالكاميرا (يوم الخميس)</small></span></a>
+    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>الفعاليات</b><small>رحلة، مؤتمر... أنشئ فعالية وامسح كود من دفع</small></span></a>
+    <a class="btn" href="report.html">📊 تقرير حضور الطلبة (الشهر والسنة)</a>
+    <a class="btn" href="cards.html">🖨️ طباعة كروت QR للطلبة</a>
+    <button class="sec" id="out">تسجيل خروج</button>
+  </div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+let token = localStorage.getItem("token") || "", fEmail = "";
+const msg = (id, t, c) => { $(id).className = "msg " + c; $(id).textContent = t; };
+const view = v => ["login", "forgot", "menu"].forEach(x => $(x).classList.toggle("hide", x !== v));
+function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "أهلاً أستاذ "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
+async function check() {
+  try {
+    const d = await api({ action: "ping", token });
+    if (d.status === "ok") return menu(d.name);
+    localStorage.removeItem("token"); token = "";
+  } catch (e) { msg("lres", "تعذر الاتصال، تأكد من الإنترنت", "err"); }
+}
+$("login").onsubmit = async e => { e.preventDefault();
+  const email = $("em").value.trim(), password = $("pw").value;
+  if (!email || !password) return msg("lres", "اكتب البريد وكلمة السر", "err");
+  $("enter").disabled = true; msg("lres", "جارٍ الدخول...", "");
+  try {
+    const d = await post({ action: "login", email, password });
+    if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; msg("lres", "", ""); menu(d.name); }
+    else if (d.status === "locked") msg("lres", "محاولات كثيرة خاطئة، حاول بعد 15 دقيقة", "err");
+    else msg("lres", "البريد أو كلمة السر غير صحيحة. لو أول مرة اضغط \"نسيت كلمة السر\" لإنشاء كلمة سر", "err");
+  } catch (e) { msg("lres", "تعذر الاتصال، تأكد من الإنترنت", "err"); }
+  $("enter").disabled = false;
+};
+$("toForgot").onclick = () => { $("fem").value = $("em").value; $("step1").classList.remove("hide"); $("step2").classList.add("hide"); msg("fres", "", ""); view("forgot"); };
+$("toLogin").onclick = () => view("login");
+$("forgot").onsubmit = async e => { e.preventDefault();
+  const step2 = !$("step2").classList.contains("hide");
+  try {
+    if (!step2) {
+      fEmail = $("fem").value.trim(); if (!fEmail) return msg("fres", "اكتب البريد الإلكتروني", "err");
+      $("sendCode").disabled = true; msg("fres", "جارٍ الإرسال...", "");
+      const d = await post({ action: "forgot", email: fEmail });
+      $("sendCode").disabled = false;
+      if (d.status !== "ok") return msg("fres", "حصل خطأ، حاول مرة أخرى", "err");
+      $("step1").classList.add("hide"); $("step2").classList.remove("hide"); msg("fres", "", "");
+    } else {
+      const code = $("code").value.trim(), password = $("np").value;
+      if (!code || !password) return msg("fres", "اكتب الكود وكلمة السر الجديدة", "err");
+      $("saveNp").disabled = true;
+      const d = await post({ action: "reset", email: fEmail, code, password });
+      $("saveNp").disabled = false;
+      if (d.status === "ok") { $("em").value = fEmail; $("pw").value = ""; $("code").value = ""; $("np").value = ""; view("login"); msg("lres", "✓ تم حفظ كلمة السر، سجّل الدخول الآن", "ok"); }
+      else if (d.status === "weak") msg("fres", "كلمة السر قصيرة (6 أحرف على الأقل)", "err");
+      else msg("fres", "الكود غير صحيح أو انتهت صلاحيته", "err");
+    }
+  } catch (e) { $("sendCode").disabled = false; $("saveNp").disabled = false; msg("fres", "تعذر الاتصال، تأكد من الإنترنت", "err"); }
+};
+$("out").onclick = () => { localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login"); };
+if (token) check();
+</script>
+</body>
+</html>
