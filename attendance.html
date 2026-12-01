@@ -4,60 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>QR Cards</title>
+<meta name="theme-color" content="#5a3825">
+<title>Take Attendance - Martyrs Family</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wide noprint">
-  <section class="card">
-    <h2>QR Cards</h2>
-    <a class="btn" href="teacher.html">← Back to menu</a>
-    <button id="load">Load names from the sheet</button>
-    <div id="res" class="msg"></div>
-    <div id="tools" class="hide">
-      <label for="cls">Class</label>
-      <select id="cls"></select>
-      <button class="sec" id="print">Print</button>
-    </div>
+<div class="hero">
+  <div class="cross">✝</div>
+  <h1>St. Abu Sefein & St. Damiana Church</h1>
+  <p>Martyrs Family</p>
+</div>
+<main>
+  <section class="card" id="scanner">
+    <div class="date-badge" id="today"></div>
+    <h2>Scan the code</h2>
+    <div id="reader"></div>
+    <div id="res" class="msg" role="status"></div>
+    <h3 class="sub">Present today: <span id="cnt">0</span></h3>
+    <ul id="list"></ul>
+    <button class="sec" id="out">← Back to menu</button>
   </section>
 </main>
-<div id="cards"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="config.js"></script>
-<script>
-const $ = id => document.getElementById(id);
-let kids = [];
-const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
-function draw() {
-  const f = $("cls").value;
-  $("cards").innerHTML = "";
-  kids.filter(k => !f || k.cls === f).forEach(k => {
-    const c = document.createElement("div"); c.className = "idcard";
-    c.innerHTML = '<div class="ch">✝ St. Abu Sefein & St. Damiana Church<br><small>Martyrs Family</small></div><div class="q"></div><div class="nm"></div><small class="cl"></small>';
-    c.querySelector(".nm").textContent = k.name;
-    c.querySelector(".cl").textContent = k.cls;
-    $("cards").appendChild(c);
-    new QRCode(c.querySelector(".q"), { text: k.code, width: 130, height: 130 });
-  });
-}
-$("load").onclick = async () => {
-  $("res").className = "msg"; $("res").textContent = "Loading...";
-  if (SCRIPT_URL.includes("PASTE_YOUR")) { $("res").className = "msg err"; $("res").textContent = "config.js on GitHub has not been updated with the script link"; return; }
-  try {
-    const r = await fetch(SCRIPT_URL + "?action=list&token=" + encodeURIComponent(token));
-    const d = await r.json();
-    if (d.status !== "ok") { localStorage.removeItem("token"); location.href = "teacher.html"; return; }
-    kids = d.children;
-    const cls = [...new Set(kids.map(k => k.cls).filter(Boolean))];
-    $("cls").innerHTML = '<option value="">All classes (' + kids.length + ')</option>' + cls.map(c => '<option>' + c + '</option>').join("");
-    $("tools").classList.remove("hide");
-    $("res").className = "msg ok"; $("res").textContent = "Loaded " + kids.length + "ones";
-    draw();
-  } catch (e) { $("res").className = "msg err"; $("res").textContent = "Couldn't load: " + (e.name === "TypeError" ? "connection to the script was refused (check the setting Who has access = Anyone)" : "unexpected response from the script"); }
-};
-$("cls").onchange = draw;
-$("print").onclick = () => window.print();
-</script>
+<script src="script.js"></script>
 </body>
 </html>
