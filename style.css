@@ -143,3 +143,7 @@ a.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none}
 
 /* delete button */
 .danger{color:var(--err);border-color:var(--err)}
+
+/* attendance filters */
+.filters{margin:8px 0}
+.filters select,.filters input{margin:0}
