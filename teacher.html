@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3825">
+<title>Martyrs Family - Teachers</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>if (localStorage.getItem("token")) document.documentElement.classList.add("auth");</script>
+</head>
+<body>
+<div class="hero"><div class="cross">✝</div><h1>St. Abu Sefein & St. Damiana Church</h1><p>Martyrs Family · High School · Teachers only</p></div>
+<main>
+  <form class="card" id="login" onsubmit="return false">
+    <h2>Sign in</h2>
+    <label for="em">Email</label>
+    <input id="em" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" dir="ltr">
+    <button id="enter" type="submit">Sign in</button>
+    <button type="button" class="link" id="toForgot">Forgot password? / First time? Create a password</button>
+    <div id="lres" class="msg"></div>
+  </form>
+  <form class="card hide" id="forgot" onsubmit="return false">
+    <h2>Create / Reset password</h2>
+    <div id="step1">
+      <p class="meta center">Enter your registered email and we'll send you a 6-digit code</p>
+      <label for="fem">Email</label>
+      <input id="fem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
+      <button id="sendCode" type="submit">Send code</button>
+    </div>
+    <div id="step2" class="hide">
+      <p class="meta center">The code was sent to your email (check Spam if you don't see it)</p>
+      <label for="code">Code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6">
+      <label for="np">New password (at least 6 characters)</label>
+      <input id="np" type="password" autocomplete="new-password" dir="ltr">
+      <button id="saveNp" type="submit">Save password</button>
+    </div>
+    <button type="button" class="link" id="toLogin">← Back to sign in</button>
+    <div id="fres" class="msg"></div>
+  </form>
+  <div id="menu" class="hide">
+    <p class="title" id="hi"></p>
+    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>Take attendance</b><small>Scan the student's code with the camera (Thursday)</small></span></a>
+    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>Events</b><small>Trips, conferences... create an event and scan who paid</small></span></a>
+    <a class="btn" href="report.html">📊 Student attendance report (month & year)</a>
+    <a class="btn" href="cards.html">🖨️ Print student QR cards</a>
+    <button class="sec" id="out">Sign out</button>
+  </div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+let token = localStorage.getItem("token") || "", fEmail = "";
+const msg = (id, t, c) => { $(id).className = "msg " + c; $(id).textContent = t; };
+const view = v => (document.documentElement.classList.remove("auth"), ["login", "forgot", "menu"]).forEach(x => $(x).classList.toggle("hide", x !== v));
+function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "Welcome, Teacher "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
+async function check() {
+  try {
+    const d = await api({ action: "ping", token });
+    if (d.status === "ok") return menu(d.name);
+    localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login");
+  } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", "Can't connect. Check your internet", "err"); } }
+}
+$("login").onsubmit = async e => { e.preventDefault();
+  const email = $("em").value.trim(), password = $("pw").value;
+  if (!email || !password) return msg("lres", "Enter your email and password", "err");
+  $("enter").disabled = true; msg("lres", "Signing in...", "");
+  try {
+    const d = await post({ action: "login", email, password });
+    if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; msg("lres", "", ""); menu(d.name); }
+    else if (d.status === "locked") msg("lres", "Too many wrong attempts. Try again in 15 minutes", "err");
+    else msg("lres", "Incorrect email or password. If this is your first time, tap \"Forgot password\" to create a password", "err");
+  } catch (e) { msg("lres", "Can't connect. Check your internet", "err"); }
+  $("enter").disabled = false;
+};
+$("toForgot").onclick = () => { $("fem").value = $("em").value; $("step1").classList.remove("hide"); $("step2").classList.add("hide"); msg("fres", "", ""); view("forgot"); };
+$("toLogin").onclick = () => view("login");
+$("forgot").onsubmit = async e => { e.preventDefault();
+  const step2 = !$("step2").classList.contains("hide");
+  try {
+    if (!step2) {
+      fEmail = $("fem").value.trim(); if (!fEmail) return msg("fres", "Enter your email", "err");
+      $("sendCode").disabled = true; msg("fres", "Sending...", "");
+      const d = await post({ action: "forgot", email: fEmail });
+      $("sendCode").disabled = false;
+      if (d.status !== "ok") return msg("fres", "Something went wrong. Try again", "err");
+      $("step1").classList.add("hide"); $("step2").classList.remove("hide"); msg("fres", "", "");
+    } else {
+      const code = $("code").value.trim(), password = $("np").value;
+      if (!code || !password) return msg("fres", "Enter the code and your new password", "err");
+      $("saveNp").disabled = true;
+      const d = await post({ action: "reset", email: fEmail, code, password });
+      $("saveNp").disabled = false;
+      if (d.status === "ok") { $("em").value = fEmail; $("pw").value = ""; $("code").value = ""; $("np").value = ""; view("login"); msg("lres", "✓ Password saved. Sign in now", "ok"); }
+      else if (d.status === "weak") msg("fres", "Password is too short (at least 6 characters)", "err");
+      else msg("fres", "Incorrect or expired code", "err");
+    }
+  } catch (e) { $("sendCode").disabled = false; $("saveNp").disabled = false; msg("fres", "Can't connect. Check your internet", "err"); }
+};
+$("out").onclick = () => { localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login"); };
+if (token) { const tn = localStorage.getItem("tname"); if (tn) menu(tn); check(); }
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+</script>
+</body>
+</html>
