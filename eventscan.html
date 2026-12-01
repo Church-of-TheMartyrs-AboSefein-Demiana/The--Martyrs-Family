@@ -14,7 +14,7 @@
 <main>
   <a class="btn" href="events.html">← All events</a>
   <section class="card" id="scanner">
-    <h2>Scan the code of the student who paid</h2>
+    <h2>Scan the code of the ones who paid</h2>
     <div id="reader"></div>
     <div id="res" class="msg" role="status"></div>
   </section>
@@ -81,7 +81,7 @@ function draw() {
 async function onScan(text) {
   if (busy) return;
   const code = extractCode(text);
-  if (!code) return show("This is not a student code", "err");
+  if (!code) return show("This is not a code", "err");
   if (code === last && Date.now() - lastT < 4000) return;
   last = code; lastT = Date.now(); busy = true;
   try {
