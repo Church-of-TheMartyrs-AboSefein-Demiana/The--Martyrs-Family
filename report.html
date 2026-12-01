@@ -66,9 +66,9 @@ async function open(k, det, year, mo) {
       const label = sel === "all" ? "Year " + year : MN[+sel.slice(5, 7) - 1] + " " + sel.slice(0, 4);
       head.textContent = ""; head.append("Times present in ", el("b", "", label), ": ", el("b", "big", rows.length));
       const t = {}; rows.forEach(x => t[x.by] = (t[x.by] || 0) + 1);
-      tch.textContent = ""; Object.keys(t).sort((a, b) => t[b] - t[a]).forEach(n => { const c = el("span", "chip", "Scanned by " + n + ": "); c.append(el("b", "", t[n])); tch.append(c); });
+      tch.textContent = ""; Object.keys(t).sort((a, b) => t[b] - t[a]).forEach(n => { const c = el("span", "chip", "Scanned by "); const nb = document.createElement("bdi"); nb.textContent = n; c.append(nb, ": "); c.append(el("b", "", t[n])); tch.append(c); });
       list.textContent = ""; if (!rows.length) list.append(el("div", "meta", "No attendance in this period"));
-      rows.forEach(x => { const r = el("div", "rec"); r.append(el("div", "", "📅 " + fmtDate(x.d)), el("div", "meta", "⏰ " + fmtTime(x.t) + " · 👤 " + x.by)); list.append(r); });
+      rows.forEach(x => { const r = el("div", "rec"); r.append(el("div", "", "📅 " + fmtDate(x.d)), metaLine("⏰ " + fmtTime(x.t) + " · 👤 ", { t: x.by })); list.append(r); });
     }
     bM.onclick = e => { e.stopPropagation(); sel = mo; paint(); }; bY.onclick = e => { e.stopPropagation(); sel = "all"; paint(); }; paint();
     det.append(tabs, head, tch, el("div", "meta", "Tap any month to see its details:"), chips, list);
