@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="hero"><div class="cross">📊</div><h1>Attendance Report</h1><p>Martyrs Family · High School</p></div>
+<div class="hero"><div class="cross">📊</div><h1>Attendance Report</h1><p>Martyrs Family</p></div>
 <main>
   <a class="btn" href="teacher.html">← Back to menu</a>
   <section class="card">
@@ -41,7 +41,7 @@ function draw() {
   $("sum").textContent = "Recorded attendance days — Month: " + mDays + " · Year: " + yDays;
   let l = kids.filter(k => (!c || k.cls === c) && (!q || k.name.includes(q)));
   if (s === "lo") l.sort((a, b) => a.m - b.m || a.y - b.y); if (s === "hi") l.sort((a, b) => b.m - a.m || b.y - a.y);
-  if (!l.length) return box.append(el("div", "empty", "No students"));
+  if (!l.length) return box.append(el("div", "empty", "No one"));
   l.forEach(k => {
     const card = el("div", "card child"), r = el("div", "row"), t = el("div", "", k.name), det = el("div", "hide");
     t.append(el("div", "meta", k.cls)); const b = el("div"); b.append(el("span", "badge", "Month " + k.m + "/" + mDays), " ", el("span", "badge lt", "Year " + k.y + "/" + yDays));
