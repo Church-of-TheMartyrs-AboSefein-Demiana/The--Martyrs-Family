@@ -43,10 +43,16 @@ async function load() {
         el("div", "price", paid ? ev.price + " EGP" : "Free"));
       if (ev.details) c.append(el("p", "details", ev.details));
       c.append(el("div", "meta", "✅ Number paid: " + (ev.count || 0) + (paid ? " · Total: " + ev.total + " EGP" : "")));
-      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 Scan who paid"), b2 = el("button", "sm sec", on ? "Close payments" : "Reopen payments");
+      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 Scan who paid"), b2 = el("button", "sm sec", on ? "Close payments" : "Reopen payments"), b3 = el("button", "sm sec danger", "🗑️ Delete event");
       b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
       b2.onclick = async () => { b2.disabled = true; await api({ action: "toggle", token, id: ev.id }); load(); };
-      r.append(b1, b2); c.append(r); box.append(c);
+      b3.onclick = async () => {
+        if (!confirm('Delete the event "' + ev.title + '"?' + (ev.count ? "\n\nIt has " + ev.count + " payment record(s). They will stay in the payments sheet." : "") + "\n\nThis can't be undone.")) return;
+        b3.disabled = true;
+        try { const d = await api({ action: "deleteEvent", token, id: ev.id }); if (d.status !== "ok") throw 0; load(); }
+        catch (x) { b3.disabled = false; alert("Couldn't delete the event. Try again"); }
+      };
+      r.append(b1, b2, b3); c.append(r); box.append(c);
     });
   } catch (e) { box.textContent = "Couldn't load. Try again"; }
 }
