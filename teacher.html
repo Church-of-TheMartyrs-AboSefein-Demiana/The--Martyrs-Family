@@ -85,7 +85,10 @@ $("forgot").onsubmit = async e => { e.preventDefault();
       $("sendCode").disabled = true; msg("fres", "جارٍ الإرسال...", "");
       const d = await post({ action: "forgot", email: fEmail });
       $("sendCode").disabled = false;
-      if (d.status !== "ok") return msg("fres", "حصل خطأ، حاول مرة أخرى", "err");
+      if (d.status === "unknown") return msg("fres", "هذا البريد غير مسجّل. اطلب من المسؤول إضافته في تبويب \"المعلمون\" بالشيت", "err");
+      if (d.status === "wait") return msg("fres", "تم إرسال كود قبل قليل، انتظر دقيقة ثم حاول مرة أخرى", "err");
+      if (d.status === "mailerr") return msg("fres", "تعذر إرسال الإيميل: " + (d.msg || ""), "err");
+      if (d.status !== "ok") return msg("fres", "حصل خطأ، حاول مرة أخرى (تأكد أن النسخة الجديدة من Code.gs منشورة)", "err");
       $("step1").classList.add("hide"); $("step2").classList.remove("hide"); msg("fres", "", "");
     } else {
       const code = $("code").value.trim(), password = $("np").value;
