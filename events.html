@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3825">
+<title>Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero"><div class="cross">🗓️</div><h1>Events</h1><p>Martyrs Family</p></div>
+<main>
+  <a class="btn" href="teacher.html">← Back to menu</a>
+  <button id="newEv">➕ Create a new event</button>
+  <form class="card hide" id="evForm" onsubmit="return false">
+    <h2>New event</h2>
+    <label for="t_type">Type</label><select id="t_type"><option>Trip</option><option>Conference</option><option>Activity</option><option>Meeting</option><option>Other</option></select>
+    <label for="t_title">Title</label><input id="t_title" maxlength="100" placeholder="Example: Trip to St. Bishoy Monastery">
+    <label for="t_date">Date</label><input id="t_date" type="date">
+    <label for="t_place">Place</label><input id="t_place" maxlength="100">
+    <label for="t_price">Price (EGP)</label><input id="t_price" type="number" inputmode="numeric" min="0" value="0">
+    <label for="t_details">Details</label><textarea id="t_details" rows="4" placeholder="Time, meeting point, what they should bring..."></textarea>
+    <button id="saveEv">Save event</button><div id="eres" class="msg"></div>
+  </form>
+  <h2 class="title">My events</h2><div id="evs"></div>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
+async function load() {
+  const box = $("evs"); box.textContent = "Loading...";
+  try {
+    const d = await api({ action: "events", token });
+    if (d.status === "badtoken") { localStorage.removeItem("token"); return location.href = "teacher.html"; }
+    const list = d.events || []; box.textContent = "";
+    if (!list.length) return box.append(el("div", "empty", "No events yet"));
+    list.forEach(ev => {
+      const c = el("div", "card"), on = ev.active === "1", paid = Number(ev.price) > 0;
+      c.append(el("span", "badge", icon(ev.type) + " " + ev.type + (on ? "" : " · Payments closed")), el("h3", "", ev.title),
+        el("div", "meta", "📅 " + fmtDate(ev.date) + (ev.place ? " · 📍 " + ev.place : "")),
+        el("div", "price", paid ? ev.price + " EGP" : "Free"));
+      if (ev.details) c.append(el("p", "details", ev.details));
+      c.append(el("div", "meta", "✅ Number paid: " + (ev.count || 0) + (paid ? " · Total: " + ev.total + " EGP" : "")));
+      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 Scan who paid"), b2 = el("button", "sm sec", on ? "Close payments" : "Reopen payments");
+      b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
+      b2.onclick = async () => { b2.disabled = true; await api({ action: "toggle", token, id: ev.id }); load(); };
+      r.append(b1, b2); c.append(r); box.append(c);
+    });
+  } catch (e) { box.textContent = "Couldn't load. Try again"; }
+}
+$("newEv").onclick = () => { $("evForm").classList.toggle("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
+$("saveEv").onclick = async () => {
+  const e = $("eres"), v = i => $(i).value.trim();
+  if (!v("t_title") || !v("t_date")) { e.className = "msg err"; e.textContent = "Enter the title and date"; return; }
+  $("saveEv").disabled = true;
+  try {
+    const d = await post({ action: "createEvent", token, type: v("t_type"), title: v("t_title"), date: v("t_date"), place: v("t_place"), price: v("t_price") || "0", details: v("t_details") });
+    if (d.status !== "ok") throw 0;
+    e.className = "msg ok"; e.textContent = "✓ Event saved"; ["t_title", "t_date", "t_place", "t_details"].forEach(i => $(i).value = ""); $("t_price").value = "0"; load();
+  } catch (x) { e.className = "msg err"; e.textContent = "Something went wrong. Try again"; }
+  $("saveEv").disabled = false;
+};
+load();
+</script>
+</body>
+</html>
