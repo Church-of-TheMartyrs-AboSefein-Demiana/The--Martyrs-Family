@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Attendance Report</title>
+<title>تقرير الحضور</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="hero"><div class="cross">📊</div><h1>Attendance Report</h1><p>Martyrs Family</p></div>
+<div class="hero"><div class="cross">📊</div><h1>تقرير الحضور</h1><p>أسرة الشهداء</p></div>
 <main>
-  <a class="btn" href="teacher.html">← Back to menu</a>
+  <a class="btn" href="teacher.html">→ العودة للقائمة</a>
   <section class="card">
-    <div class="grid2"><div><label for="mo">Month</label><input id="mo" type="month"></div><div><label for="cls">Class</label><select id="cls"></select></div></div>
-    <label for="q">Search by name</label><input id="q" placeholder="Type part of the name">
-    <label for="sort">Sort by</label><select id="sort"><option value="n">By name</option><option value="lo">Least attendance first</option><option value="hi">Most attendance first</option></select>
+    <div class="grid2"><div><label for="mo">الشهر</label><input id="mo" type="month"></div><div><label for="cls">الفصل</label><select id="cls"></select></div></div>
+    <label for="q">ابحث بالاسم</label><input id="q" placeholder="اكتب جزءًا من الاسم">
+    <label for="sort">ترتيب حسب</label><select id="sort"><option value="n">الاسم</option><option value="lo">الأقل حضورًا أولاً</option><option value="hi">الأكثر حضورًا أولاً</option></select>
     <p class="meta center" id="sum"></p>
   </section>
   <div id="list"></div>
@@ -24,33 +24,33 @@
 <script>
 const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
 let kids = [], mDays = 0, yDays = 0;
-const MN = [...Array(12)].map((_, i) => new Date(2000, i, 1).toLocaleDateString("en-US", { month: "long" }));
+const MN = [...Array(12)].map((_, i) => new Date(2000, i, 1).toLocaleDateString("ar-EG-u-nu-latn", { month: "long" }));
 const n = new Date(); $("mo").value = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
 async function load() {
-  if (!$("mo").value) return; $("list").textContent = "Loading...";
+  if (!$("mo").value) return; $("list").textContent = "جارٍ التحميل...";
   try {
     const d = await api({ action: "report", token, month: $("mo").value });
     if (d.status === "badtoken") { localStorage.removeItem("token"); return location.href = "teacher.html"; }
     kids = d.children; mDays = d.mDays; yDays = d.yDays;
-    const cur = $("cls").value; $("cls").innerHTML = '<option value="">All classes</option>';
+    const cur = $("cls").value; $("cls").innerHTML = '<option value="">كل الفصول</option>';
     [...new Set(kids.map(k => k.cls).filter(Boolean))].forEach(c => $("cls").append(new Option(c, c))); $("cls").value = cur; draw();
-  } catch (e) { $("list").textContent = "Couldn't load. Try again"; }
+  } catch (e) { $("list").textContent = "تعذر التحميل. حاول مرة أخرى"; }
 }
 function draw() {
   const mo = $("mo").value, q = $("q").value.trim(), c = $("cls").value, s = $("sort").value, box = $("list"); box.textContent = "";
-  $("sum").textContent = "Recorded attendance days — Month: " + mDays + " · Year: " + yDays;
+  $("sum").textContent = "أيام الحضور المسجلة — الشهر: " + mDays + " · السنة: " + yDays;
   let l = kids.filter(k => (!c || k.cls === c) && (!q || k.name.includes(q)));
   if (s === "lo") l.sort((a, b) => a.m - b.m || a.y - b.y); if (s === "hi") l.sort((a, b) => b.m - a.m || b.y - a.y);
-  if (!l.length) return box.append(el("div", "empty", "No one"));
+  if (!l.length) return box.append(el("div", "empty", "لا أحد"));
   l.forEach(k => {
     const card = el("div", "card child"), r = el("div", "row"), t = el("div", "", k.name), det = el("div", "hide");
-    t.append(el("div", "meta", k.cls)); const b = el("div"); b.append(el("span", "badge", "Month " + k.m + "/" + mDays), " ", el("span", "badge lt", "Year " + k.y + "/" + yDays));
+    t.append(el("div", "meta", k.cls)); const b = el("div"); b.append(el("span", "badge", "الشهر " + k.m + "/" + mDays), " ", el("span", "badge lt", "السنة " + k.y + "/" + yDays));
     r.append(t, b); card.append(r, det); box.append(card);
     card.onclick = () => open(k, det, mo.slice(0, 4), mo);
   });
 }
 async function open(k, det, year, mo) {
-  if (det.dataset.on) return det.classList.toggle("hide"); det.dataset.on = 1; det.classList.remove("hide"); det.textContent = "Loading...";
+  if (det.dataset.on) return det.classList.toggle("hide"); det.dataset.on = 1; det.classList.remove("hide"); det.textContent = "جارٍ التحميل...";
   try {
     const d = await api({ action: "child", token, code: k.code, year }); det.textContent = "";
     const by = [...Array(12)].map(() => 0); d.rec.forEach(x => by[+x.d.slice(5, 7) - 1]++);
@@ -61,19 +61,19 @@ async function open(k, det, year, mo) {
     by.forEach((v, i) => { const m = year + "-" + String(i + 1).padStart(2, "0"), c = el("button", "chip" + (v ? "" : " zero"), MN[i] + ": "); c.append(el("b", "", v)); c.onclick = e => { e.stopPropagation(); sel = m; paint(); }; c.dataset.m = m; chips.append(c); });
     function paint() {
       const rows = d.rec.filter(x => sel === "all" || x.d.slice(0, 7) === sel).sort((a, b) => (a.d + a.t) < (b.d + b.t) ? 1 : -1);
-      bM.textContent = "Selected month"; bY.textContent = "Whole year"; bM.className = "sm" + (sel === mo ? "" : " sec"); bY.className = "sm" + (sel === "all" ? "" : " sec");
+      bM.textContent = "الشهر المحدد"; bY.textContent = "السنة كاملة"; bM.className = "sm" + (sel === mo ? "" : " sec"); bY.className = "sm" + (sel === "all" ? "" : " sec");
       chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.m === sel));
-      const label = sel === "all" ? "Year " + year : MN[+sel.slice(5, 7) - 1] + " " + sel.slice(0, 4);
-      head.textContent = ""; head.append("Times present in ", el("b", "", label), ": ", el("b", "big", rows.length));
+      const label = sel === "all" ? "سنة " + year : MN[+sel.slice(5, 7) - 1] + " " + sel.slice(0, 4);
+      head.textContent = ""; head.append("مرات الحضور في ", el("b", "", label), ": ", el("b", "big", rows.length));
       const t = {}; rows.forEach(x => t[x.by] = (t[x.by] || 0) + 1);
-      tch.textContent = ""; Object.keys(t).sort((a, b) => t[b] - t[a]).forEach(n => { const c = el("span", "chip", "Scanned by "); const nb = document.createElement("bdi"); nb.textContent = n; c.append(nb, ": "); c.append(el("b", "", t[n])); tch.append(c); });
-      list.textContent = ""; if (!rows.length) list.append(el("div", "meta", "No attendance in this period"));
+      tch.textContent = ""; Object.keys(t).sort((a, b) => t[b] - t[a]).forEach(n => { const c = el("span", "chip", "تم المسح بواسطة "); const nb = document.createElement("bdi"); nb.textContent = n; c.append(nb, ": "); c.append(el("b", "", t[n])); tch.append(c); });
+      list.textContent = ""; if (!rows.length) list.append(el("div", "meta", "لا يوجد حضور في هذه الفترة"));
       rows.forEach(x => { const r = el("div", "rec"); r.append(el("div", "", "📅 " + fmtDate(x.d)), metaLine("⏰ " + fmtTime(x.t) + " · 👤 ", { t: x.by })); list.append(r); });
     }
     bM.onclick = e => { e.stopPropagation(); sel = mo; paint(); }; bY.onclick = e => { e.stopPropagation(); sel = "all"; paint(); }; paint();
-    det.append(tabs, head, tch, el("div", "meta", "Tap any month to see its details:"), chips, list);
+    det.append(tabs, head, tch, el("div", "meta", "اضغط على أي شهر لعرض تفاصيله:"), chips, list);
     det.onclick = e => e.stopPropagation();
-  } catch (e) { det.textContent = "Couldn't load"; delete det.dataset.on; }
+  } catch (e) { det.textContent = "تعذر التحميل"; delete det.dataset.on; }
 }
 $("mo").onchange = load; $("q").oninput = draw; $("cls").onchange = draw; $("sort").onchange = draw; load();
 </script>

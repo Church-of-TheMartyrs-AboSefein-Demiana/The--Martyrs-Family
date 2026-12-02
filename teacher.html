@@ -1,54 +1,54 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#5a3825">
-<title>Martyrs Family</title>
+<title>أسرة الشهداء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>if (localStorage.getItem("token")) document.documentElement.classList.add("auth");</script>
 </head>
 <body>
-<div class="hero"><div class="cross">✝</div><h1>St. Abu Sefein & St. Damiana Church</h1><p>Martyrs Family</p></div>
+<div class="hero"><div class="cross">✝</div><h1>كنيسة القديس أبو سيفين والقديسة دميانة</h1><p>أسرة الشهداء</p></div>
 <main>
   <form class="card" id="login" onsubmit="return false">
-    <h2>Sign in</h2>
-    <label for="em">Email</label>
+    <h2>تسجيل الدخول</h2>
+    <label for="em">البريد الإلكتروني</label>
     <input id="em" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
-    <label for="pw">Password</label>
+    <label for="pw">كلمة المرور</label>
     <input id="pw" type="password" autocomplete="current-password" dir="ltr">
-    <button id="enter" type="submit">Sign in</button>
-    <button type="button" class="link" id="toForgot">Forgot password? / First time? Create a password</button>
+    <button id="enter" type="submit">تسجيل الدخول</button>
+    <button type="button" class="link" id="toForgot">نسيت كلمة المرور؟ / أول مرة؟ أنشئ كلمة مرور</button>
     <div id="lres" class="msg"></div>
   </form>
   <form class="card hide" id="forgot" onsubmit="return false">
-    <h2>Create / Reset password</h2>
+    <h2>إنشاء / إعادة تعيين كلمة المرور</h2>
     <div id="step1">
-      <p class="meta center">Enter your registered email and we'll send you a 6-digit code</p>
-      <label for="fem">Email</label>
+      <p class="meta center">اكتب بريدك الإلكتروني المسجل وسنرسل لك رمزًا من 6 أرقام</p>
+      <label for="fem">البريد الإلكتروني</label>
       <input id="fem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
-      <button id="sendCode" type="submit">Send code</button>
+      <button id="sendCode" type="submit">إرسال الرمز</button>
     </div>
     <div id="step2" class="hide">
-      <p class="meta center">The code was sent to your email (check Spam if you don't see it)</p>
-      <label for="code">Code</label>
+      <p class="meta center">تم إرسال الرمز إلى بريدك الإلكتروني (راجع البريد المزعج إن لم تجده)</p>
+      <label for="code">الرمز</label>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6">
-      <label for="np">New password (at least 6 characters)</label>
+      <label for="np">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
       <input id="np" type="password" autocomplete="new-password" dir="ltr">
-      <button id="saveNp" type="submit">Save password</button>
+      <button id="saveNp" type="submit">حفظ كلمة المرور</button>
     </div>
-    <button type="button" class="link" id="toLogin">← Back to sign in</button>
+    <button type="button" class="link" id="toLogin">→ العودة لتسجيل الدخول</button>
     <div id="fres" class="msg"></div>
   </form>
   <div id="menu" class="hide">
     <p class="title" id="hi"></p>
-    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>Take attendance</b><small>Scan the code</small></span></a>
-    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>Events</b><small>create an event and scan who paid</small></span></a>
-    <a class="btn" href="report.html">📊 Attendance report (month & year)</a>
-    <a class="btn" href="cards.html">🖨️ Print QR cards</a>
-    <button class="sec" id="out">Sign out</button>
+    <a class="opt" href="attendance.html"><span class="ic">📷</span><span><b>تسجيل الحضور</b><small>امسح الكود</small></span></a>
+    <a class="opt" href="events.html"><span class="ic">🗓️</span><span><b>الفعاليات</b><small>أنشئ فعالية وامسح كود من دفع</small></span></a>
+    <a class="btn" href="report.html">📊 تقرير الحضور (شهري وسنوي)</a>
+    <a class="btn" href="cards.html">🖨️ طباعة كروت QR</a>
+    <button class="sec" id="out">تسجيل الخروج</button>
   </div>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
@@ -56,24 +56,24 @@
 let token = localStorage.getItem("token") || "", fEmail = "";
 const msg = (id, t, c) => { $(id).className = "msg " + c; $(id).textContent = t; };
 const view = v => (document.documentElement.classList.remove("auth"), ["login", "forgot", "menu"]).forEach(x => $(x).classList.toggle("hide", x !== v));
-function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "Welcome, "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
+function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "أهلاً، "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
 async function check() {
   try {
     const d = await api({ action: "ping", token });
     if (d.status === "ok") return menu(d.name);
     localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login");
-  } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", "Can't connect. Check your internet", "err"); } }
+  } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", "تعذر الاتصال. تأكد من الإنترنت", "err"); } }
 }
 $("login").onsubmit = async e => { e.preventDefault();
   const email = $("em").value.trim(), password = $("pw").value;
-  if (!email || !password) return msg("lres", "Enter your email and password", "err");
-  $("enter").disabled = true; msg("lres", "Signing in...", "");
+  if (!email || !password) return msg("lres", "اكتب بريدك الإلكتروني وكلمة المرور", "err");
+  $("enter").disabled = true; msg("lres", "جارٍ تسجيل الدخول...", "");
   try {
     const d = await post({ action: "login", email, password });
     if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; msg("lres", "", ""); menu(d.name); }
-    else if (d.status === "locked") msg("lres", "Too many wrong attempts. Try again in 15 minutes", "err");
-    else msg("lres", "Incorrect email or password. If this is your first time, tap \"Forgot password\" to create a password", "err");
-  } catch (e) { msg("lres", "Can't connect. Check your internet", "err"); }
+    else if (d.status === "locked") msg("lres", "محاولات خاطئة كثيرة. حاول مرة أخرى بعد 15 دقيقة", "err");
+    else msg("lres", "البريد الإلكتروني أو كلمة المرور غير صحيحة. إن كانت هذه أول مرة، اضغط \"نسيت كلمة المرور\" لإنشاء كلمة مرور", "err");
+  } catch (e) { msg("lres", "تعذر الاتصال. تأكد من الإنترنت", "err"); }
   $("enter").disabled = false;
 };
 $("toForgot").onclick = () => { $("fem").value = $("em").value; $("step1").classList.remove("hide"); $("step2").classList.add("hide"); msg("fres", "", ""); view("forgot"); };
@@ -82,23 +82,23 @@ $("forgot").onsubmit = async e => { e.preventDefault();
   const step2 = !$("step2").classList.contains("hide");
   try {
     if (!step2) {
-      fEmail = $("fem").value.trim(); if (!fEmail) return msg("fres", "Enter your email", "err");
-      $("sendCode").disabled = true; msg("fres", "Sending...", "");
+      fEmail = $("fem").value.trim(); if (!fEmail) return msg("fres", "اكتب بريدك الإلكتروني", "err");
+      $("sendCode").disabled = true; msg("fres", "جارٍ الإرسال...", "");
       const d = await post({ action: "forgot", email: fEmail });
       $("sendCode").disabled = false;
-      if (d.status !== "ok") return msg("fres", "Something went wrong. Try again", "err");
+      if (d.status !== "ok") return msg("fres", "حدث خطأ. حاول مرة أخرى", "err");
       $("step1").classList.add("hide"); $("step2").classList.remove("hide"); msg("fres", "", "");
     } else {
       const code = $("code").value.trim(), password = $("np").value;
-      if (!code || !password) return msg("fres", "Enter the code and your new password", "err");
+      if (!code || !password) return msg("fres", "اكتب الرمز وكلمة المرور الجديدة", "err");
       $("saveNp").disabled = true;
       const d = await post({ action: "reset", email: fEmail, code, password });
       $("saveNp").disabled = false;
-      if (d.status === "ok") { $("em").value = fEmail; $("pw").value = ""; $("code").value = ""; $("np").value = ""; view("login"); msg("lres", "✓ Password saved. Sign in now", "ok"); }
-      else if (d.status === "weak") msg("fres", "Password is too short (at least 6 characters)", "err");
-      else msg("fres", "Incorrect or expired code", "err");
+      if (d.status === "ok") { $("em").value = fEmail; $("pw").value = ""; $("code").value = ""; $("np").value = ""; view("login"); msg("lres", "✓ تم حفظ كلمة المرور. سجّل الدخول الآن", "ok"); }
+      else if (d.status === "weak") msg("fres", "كلمة المرور قصيرة (6 أحرف على الأقل)", "err");
+      else msg("fres", "الرمز غير صحيح أو منتهي الصلاحية", "err");
     }
-  } catch (e) { $("sendCode").disabled = false; $("saveNp").disabled = false; msg("fres", "Can't connect. Check your internet", "err"); }
+  } catch (e) { $("sendCode").disabled = false; $("saveNp").disabled = false; msg("fres", "تعذر الاتصال. تأكد من الإنترنت", "err"); }
 };
 $("out").onclick = () => { localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login"); };
 if (token) { const tn = localStorage.getItem("tname"); if (tn) menu(tn); check(); }

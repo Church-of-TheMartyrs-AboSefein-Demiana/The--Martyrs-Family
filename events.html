@@ -1,67 +1,67 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#5a3825">
-<title>Events</title>
+<title>الفعاليات</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="hero"><div class="cross">🗓️</div><h1>Events</h1><p>Martyrs Family</p></div>
+<div class="hero"><div class="cross">🗓️</div><h1>الفعاليات</h1><p>أسرة الشهداء</p></div>
 <main>
-  <a class="btn" href="teacher.html">← Back to menu</a>
-  <button id="newEv">➕ Create a new event</button>
+  <a class="btn" href="teacher.html">→ العودة للقائمة</a>
+  <button id="newEv">➕ إنشاء فعالية جديدة</button>
   <form class="card hide" id="evForm" onsubmit="return false">
-    <h2>New event</h2>
-    <label for="t_type">Type</label><select id="t_type"><option>Trip</option><option>Conference</option><option>Activity</option><option>Meeting</option><option>Other</option></select>
-    <label for="t_title">Title</label><input id="t_title" maxlength="100" placeholder="Example: Trip to St. Bishoy Monastery">
-    <label for="t_date">Date</label><input id="t_date" type="date">
-    <label for="t_place">Place</label><input id="t_place" maxlength="100">
-    <label for="t_price">Price (EGP)</label><input id="t_price" type="number" inputmode="numeric" min="0" value="0">
-    <label for="t_details">Details</label><textarea id="t_details" rows="4" placeholder="Time, meeting point, what they should bring..."></textarea>
-    <button id="saveEv">Save event</button><button type="button" class="link hide" id="cancelEv">Cancel editing</button><div id="eres" class="msg"></div>
+    <h2>فعالية جديدة</h2>
+    <label for="t_type">النوع</label><select id="t_type"><option>رحلة</option><option>مؤتمر</option><option>نشاط</option><option>اجتماع</option><option>أخرى</option></select>
+    <label for="t_title">العنوان</label><input id="t_title" maxlength="100" placeholder="مثال: رحلة إلى دير الأنبا بيشوي">
+    <label for="t_date">التاريخ</label><input id="t_date" type="date">
+    <label for="t_place">المكان</label><input id="t_place" maxlength="100">
+    <label for="t_price">السعر (جنيه)</label><input id="t_price" type="number" inputmode="numeric" min="0" value="0">
+    <label for="t_details">التفاصيل</label><textarea id="t_details" rows="4" placeholder="الموعد، مكان التجمع، ما يجب إحضاره..."></textarea>
+    <button id="saveEv">حفظ الفعالية</button><button type="button" class="link hide" id="cancelEv">إلغاء التعديل</button><div id="eres" class="msg"></div>
   </form>
-  <h2 class="title">My events</h2><div id="evs"></div>
+  <h2 class="title">فعالياتي</h2><div id="evs"></div>
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
 const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
 async function load() {
-  const box = $("evs"); box.textContent = "Loading...";
+  const box = $("evs"); box.textContent = "جارٍ التحميل...";
   try {
     const d = await api({ action: "events", token });
     if (d.status === "badtoken") { localStorage.removeItem("token"); return location.href = "teacher.html"; }
     const list = d.events || []; box.textContent = "";
-    if (!list.length) return box.append(el("div", "empty", "No events yet"));
+    if (!list.length) return box.append(el("div", "empty", "لا توجد فعاليات بعد"));
     list.forEach(ev => {
       const c = el("div", "card"), on = ev.active === "1", paid = Number(ev.price) > 0;
-      c.append(el("span", "badge", icon(ev.type) + " " + ev.type + (on ? "" : " · Payments closed")), el("h3", "", ev.title),
+      c.append(el("span", "badge", icon(ev.type) + " " + ev.type + (on ? "" : " · الدفع مغلق")), el("h3", "", ev.title),
         el("div", "meta", "📅 " + fmtDate(ev.date) + (ev.place ? " · 📍 " + ev.place : "")),
-        el("div", "price", paid ? ev.price + " EGP" : "Free"));
+        el("div", "price", paid ? ev.price + " جنيه" : "مجانية"));
       if (ev.details) c.append(el("p", "details", ev.details));
-      c.append(el("div", "meta", "✅ Number paid: " + (ev.count || 0) + (paid ? " · Total: " + ev.total + " EGP" : "")));
-      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 Scan who paid"), b2 = el("button", "sm sec", on ? "Close payments" : "Reopen payments"), b3 = el("button", "sm sec danger", "🗑️ Delete event"), b4 = el("button", "sm sec", "✏️ Edit");
+      c.append(el("div", "meta", "✅ عدد الدافعين: " + (ev.count || 0) + (paid ? " · الإجمالي: " + ev.total + " جنيه" : "")));
+      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 مسح كود من دفع"), b2 = el("button", "sm sec", on ? "إغلاق الدفع" : "إعادة فتح الدفع"), b3 = el("button", "sm sec danger", "🗑️ حذف الفعالية"), b4 = el("button", "sm sec", "✏️ تعديل");
       b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
       b2.onclick = async () => { b2.disabled = true; await api({ action: "toggle", token, id: ev.id }); load(); };
       b3.onclick = async () => {
-        if (!confirm('Delete the event "' + ev.title + '"?' + (ev.count ? "\n\nIt has " + ev.count + " payment record(s). They will stay in the payments sheet." : "") + "\n\nThis can't be undone.")) return;
+        if (!confirm('حذف الفعالية "' + ev.title + '"؟' + (ev.count ? "\n\nيوجد بها " + ev.count + " سجل دفع. ستبقى في جدول المدفوعات." : "") + "\n\nلا يمكن التراجع عن هذا.")) return;
         b3.disabled = true;
         try { const d = await api({ action: "deleteEvent", token, id: ev.id }); if (d.status !== "ok") throw 0; load(); }
-        catch (x) { b3.disabled = false; alert("Couldn't delete the event. Try again"); }
+        catch (x) { b3.disabled = false; alert("تعذر حذف الفعالية. حاول مرة أخرى"); }
       };
       b4.onclick = () => { setMode(ev); $("evForm").classList.remove("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
       r.append(b1, b4, b2, b3); c.append(r); box.append(c);
     });
-  } catch (e) { box.textContent = "Couldn't load. Try again"; }
+  } catch (e) { box.textContent = "تعذر التحميل. حاول مرة أخرى"; }
 }
 let editId = null;
 function setMode(ev) {
   editId = ev ? ev.id : null;
-  document.querySelector("#evForm h2").textContent = ev ? "Edit event" : "New event";
-  $("saveEv").textContent = ev ? "Save changes" : "Save event";
+  document.querySelector("#evForm h2").textContent = ev ? "تعديل الفعالية" : "فعالية جديدة";
+  $("saveEv").textContent = ev ? "حفظ التغييرات" : "حفظ الفعالية";
   $("cancelEv").classList.toggle("hide", !ev);
   $("eres").textContent = ""; $("eres").className = "msg";
   if (ev) {
@@ -80,7 +80,7 @@ $("newEv").onclick = () => {
 $("cancelEv").onclick = () => { setMode(null); $("evForm").classList.add("hide"); };
 $("saveEv").onclick = async () => {
   const e = $("eres"), v = i => $(i).value.trim();
-  if (!v("t_title") || !v("t_date")) { e.className = "msg err"; e.textContent = "Enter the title and date"; return; }
+  if (!v("t_title") || !v("t_date")) { e.className = "msg err"; e.textContent = "اكتب العنوان والتاريخ"; return; }
   $("saveEv").disabled = true;
   const body = { token, type: v("t_type"), title: v("t_title"), date: v("t_date"), place: v("t_place"), price: v("t_price") || "0", details: v("t_details") };
   try {
@@ -91,9 +91,9 @@ $("saveEv").onclick = async () => {
     } else {
       const d = await post({ action: "createEvent", ...body });
       if (d.status !== "ok") throw 0;
-      setMode(null); e.className = "msg ok"; e.textContent = "✓ Event saved"; load();
+      setMode(null); e.className = "msg ok"; e.textContent = "✓ تم حفظ الفعالية"; load();
     }
-  } catch (x) { e.className = "msg err"; e.textContent = "Something went wrong. Try again"; }
+  } catch (x) { e.className = "msg err"; e.textContent = "حدث خطأ. حاول مرة أخرى"; }
   $("saveEv").disabled = false;
 };
 load();

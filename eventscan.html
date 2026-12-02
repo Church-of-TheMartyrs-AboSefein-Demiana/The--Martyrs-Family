@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#5a3825">
-<title>Scan Payments</title>
+<title>مسح المدفوعات</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="hero"><div class="cross">💰</div><h1 id="ht">Scan Payments</h1><p id="hs"></p></div>
+<div class="hero"><div class="cross">💰</div><h1 id="ht">مسح المدفوعات</h1><p id="hs"></p></div>
 <main>
-  <a class="btn" href="events.html">← All events</a>
+  <a class="btn" href="events.html">→ كل الفعاليات</a>
   <section class="card" id="scanner">
-    <h2>Scan the code of the ones who paid</h2>
+    <h2>امسح كود من دفع</h2>
     <div id="reader"></div>
     <div id="res" class="msg" role="status"></div>
   </section>
   <section class="card">
     <p class="meta center" id="sum"></p>
     <div class="tabs"><button class="sm" id="tP"></button><button class="sm sec" id="tU"></button></div>
-    <input id="q" placeholder="Search by name">
+    <input id="q" placeholder="ابحث بالاسم">
     <div id="plist"></div>
   </section>
 </main>
@@ -44,61 +44,61 @@ async function load() {
     const [e, p, r] = await Promise.all([api({ action: "events", token }), api({ action: "paid", token, id }), api({ action: "list", token })]);
     if (bad(e)) return;
     ev = (e.events || []).find(x => x.id === id); paid = p.paid || []; roster = r.children || [];
-    if (!ev) { $("ht").textContent = "Event not found"; $("scanner").classList.add("hide"); return; }
+    if (!ev) { $("ht").textContent = "الفعالية غير موجودة"; $("scanner").classList.add("hide"); return; }
     $("ht").textContent = icon(ev.type) + " " + ev.title;
-    $("hs").textContent = fmtDate(ev.date) + " · " + (Number(ev.price) > 0 ? ev.price + " EGP" : "Free");
+    $("hs").textContent = fmtDate(ev.date) + " · " + (Number(ev.price) > 0 ? ev.price + " جنيه" : "مجانية");
     if (ev.active !== "1") { $("scanner").classList.add("hide"); show("", ""); }
     else if (!scanner) startScanner();
     draw();
-  } catch (e) { $("plist").textContent = "Couldn't load. Try again"; }
+  } catch (e) { $("plist").textContent = "تعذر التحميل. حاول مرة أخرى"; }
 }
 async function refreshPaid() { try { const p = await api({ action: "paid", token, id }); if (p.paid) { paid = p.paid; draw(); } } catch (e) {} }
 function draw() {
   const q = $("q").value.trim(), box = $("plist"), codes = new Set(paid.map(x => x.code)), price = Number(ev && ev.price) || 0;
   const unpaid = roster.filter(k => !codes.has(k.code));
-  $("tP").textContent = "✅ Paid (" + paid.length + ")"; $("tU").textContent = "Not paid (" + unpaid.length + ")";
+  $("tP").textContent = "✅ دفعوا (" + paid.length + ")"; $("tU").textContent = "لم يدفعوا بعد (" + unpaid.length + ")";
   $("tP").className = "sm" + (tab === "p" ? "" : " sec"); $("tU").className = "sm" + (tab === "u" ? "" : " sec");
-  $("sum").textContent = "Number paid: " + paid.length + (price ? " · Total: " + paid.length * price + " EGP" : "") + (ev && ev.active !== "1" ? " · Payments closed" : "");
+  $("sum").textContent = "عدد الدافعين: " + paid.length + (price ? " · الإجمالي: " + paid.length * price + " جنيه" : "") + (ev && ev.active !== "1" ? " · الدفع مغلق" : "");
   box.textContent = "";
   if (tab === "p") {
     const l = paid.filter(x => !q || x.name.includes(q));
-    if (!l.length) return box.append(el("div", "empty", "Nobody yet"));
+    if (!l.length) return box.append(el("div", "empty", "لا أحد بعد"));
     l.forEach(x => {
       const r = el("div", "row"), t = el("div", "", x.name), tm = (x.time || "").split(" ");
-      t.append(metaLine({ t: x.cls }, " · 📅 " + (tm[0] ? fmtDate(tm[0]) : "") + " ⏰ " + fmtTime(tm[1]) + " · 👤 Scanned by ", { t: x.by }));
-      const b = el("button", "sm sec", "Delete"); b.onclick = async () => {
-        if (!confirm("Delete payment record for " + x.name + "?")) return; b.disabled = true;
+      t.append(metaLine({ t: x.cls }, " · 📅 " + (tm[0] ? fmtDate(tm[0]) : "") + " ⏰ " + fmtTime(tm[1]) + " · 👤 تم المسح بواسطة ", { t: x.by }));
+      const b = el("button", "sm sec", "حذف"); b.onclick = async () => {
+        if (!confirm("حذف سجل دفع " + x.name + "؟")) return; b.disabled = true;
         const d = await api({ action: "unpay", token, id, code: x.code }); if (d.status === "ok") refreshPaid(); else b.disabled = false;
       };
       r.append(t, b); box.append(r);
     });
   } else {
     const l = unpaid.filter(k => !q || k.name.includes(q));
-    if (!l.length) return box.append(el("div", "empty", "Everyone has paid ✓"));
+    if (!l.length) return box.append(el("div", "empty", "الجميع دفعوا ✓"));
     l.forEach(k => { const r = el("div", "row"), t = el("div", "", k.name); t.append(el("div", "meta", k.cls)); r.append(t); box.append(r); });
   }
 }
 async function onScan(text) {
   if (busy) return;
   const code = extractCode(text);
-  if (!code) return show("This is not a code", "err");
+  if (!code) return show("هذا ليس كودًا", "err");
   if (code === last && Date.now() - lastT < 4000) return;
   last = code; lastT = Date.now(); busy = true;
   try {
     const d = await api({ action: "paycode", token, id, code }), who = d.name ? d.name + (d.cls ? " – " + d.cls : "") : "";
     if (bad(d)) return;
-    if (d.status === "ok") { beep(); show("✓ Payment recorded: " + who, "ok"); tab = "p"; await refreshPaid(); }
-    else if (d.status === "dup") show(who + " has already paid", "ok");
-    else if (d.status === "unknown") show("Code not found in the list", "err");
-    else if (d.status === "closed") show("Payments are closed for this event", "err");
-    else show("Something went wrong. Try again", "err");
-  } catch (e) { show("Check your internet and try again", "err"); }
+    if (d.status === "ok") { beep(); show("✓ تم تسجيل الدفع: " + who, "ok"); tab = "p"; await refreshPaid(); }
+    else if (d.status === "dup") show(who + " دفع بالفعل", "ok");
+    else if (d.status === "unknown") show("الكود غير موجود في القائمة", "err");
+    else if (d.status === "closed") show("الدفع مغلق لهذه الفعالية", "err");
+    else show("حدث خطأ. حاول مرة أخرى", "err");
+  } catch (e) { show("تأكد من الإنترنت وحاول مرة أخرى", "err"); }
   busy = false;
 }
 async function startScanner() {
   scanner = new Html5Qrcode("reader");
   try { await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, onScan); }
-  catch (e) { show("Allow the browser to use the camera", "err"); }
+  catch (e) { show("اسمح للمتصفح باستخدام الكاميرا", "err"); }
 }
 $("tP").onclick = () => { tab = "p"; draw(); }; $("tU").onclick = () => { tab = "u"; draw(); }; $("q").oninput = draw;
 load();
