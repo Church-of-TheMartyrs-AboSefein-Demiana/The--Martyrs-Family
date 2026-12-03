@@ -147,3 +147,7 @@ a.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none}
 /* attendance filters */
 .filters{margin:8px 0}
 .filters select,.filters input{margin:0}
+
+.pwf{position:relative}
+.pwf input{padding-right:48px}
+.pwf .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px;background:none;box-shadow:none;color:var(--brown-700);line-height:0;border-radius:10px}

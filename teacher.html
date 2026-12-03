@@ -16,14 +16,13 @@
 <div class="hero"><div class="cross">✝</div><h1>كنيسة القديس أبو سيفين والقديسة دميانة</h1><p>أسرة الشهداء</p></div>
 <main>
   <form class="card" id="login" onsubmit="return false">
-    <h2>تسجيل الدخول</h2>
+    <div class="tabs"><button type="button" class="sm" id="tabL">تسجيل الدخول</button><button type="button" class="sm sec" id="tabS">حساب جديد</button></div>
     <label for="em">البريد الإلكتروني</label>
     <input id="em" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
     <label for="pw">كلمة المرور</label>
     <input id="pw" type="password" autocomplete="current-password" dir="ltr">
     <button id="enter" type="submit">تسجيل الدخول</button>
     <button type="button" class="link" id="toForgot">نسيت كلمة المرور؟</button>
-    <button type="button" class="link" id="toSignup">أول مرة؟ أنشئ حسابًا</button>
     <div id="lres" class="msg"></div>
   </form>
   <form class="card hide" id="forgot" onsubmit="return false">
@@ -36,14 +35,13 @@
     <div id="fres" class="msg"></div>
   </form>
   <form class="card hide" id="signup" onsubmit="return false">
-    <h2>إنشاء حساب</h2>
+    <div class="tabs"><button type="button" class="sm sec" id="tabL2">تسجيل الدخول</button><button type="button" class="sm" id="tabS2">حساب جديد</button></div>
     <p class="meta center">استخدم نفس البريد الذي سجّله المسؤول لك.</p>
     <label for="sem">البريد الإلكتروني</label>
     <input id="sem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
     <label for="spw">كلمة المرور (6 أحرف على الأقل)</label>
     <input id="spw" type="password" autocomplete="new-password" dir="ltr">
     <button id="createAcc" type="submit">إنشاء الحساب</button>
-    <button type="button" class="link" id="toLogin2">→ العودة لتسجيل الدخول</button>
     <div id="sres" class="msg"></div>
   </form>
   <div id="menu" class="hide">
@@ -71,6 +69,10 @@ async function check() {
   } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", NET, "err"); } }
 }
 async function finish(user, out) {
+  if (!user.emailVerified) {
+    await user.sendEmailVerification().catch(() => {}); await fauth.signOut();
+    return msg(out, "أرسلنا رسالة تأكيد إلى بريدك. افتح الرابط فيها ثم سجّل الدخول مرة أخرى (راجع الرسائل غير المرغوب فيها)", "");
+  }
   const idToken = await user.getIdToken(), d = await post({ action: "login", idToken });
   await fauth.signOut();
   if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; $("spw").value = ""; msg("lres", "", ""); msg("sres", "", ""); menu(d.name); }
@@ -87,14 +89,23 @@ $("login").onsubmit = async e => { e.preventDefault();
   } catch (err) {
     const c = err && err.code || "";
     if (c === "auth/too-many-requests") msg("lres", "محاولات خاطئة كثيرة. حاول مرة أخرى بعد قليل", "err");
-    else if (/^auth\/(invalid-credential|user-not-found|wrong-password|invalid-email|invalid-login-credentials)$/.test(c)) msg("lres", "البريد الإلكتروني أو كلمة المرور غير صحيحة. إن كانت هذه أول مرة، اضغط \"أول مرة؟ أنشئ حسابًا\"", "err");
+    else if (/^auth\/(invalid-credential|user-not-found|wrong-password|invalid-email|invalid-login-credentials)$/.test(c)) msg("lres", "البريد الإلكتروني أو كلمة المرور غير صحيحة. إن كانت هذه أول مرة، اضغط \"حساب جديد\"", "err");
     else msg("lres", NET, "err");
   }
   $("enter").disabled = false;
 };
 $("toForgot").onclick = () => { $("fem").value = $("em").value; msg("fres", "", ""); view("forgot"); };
-$("toSignup").onclick = () => { $("sem").value = $("em").value; msg("sres", "", ""); view("signup"); };
-$("toLogin").onclick = $("toLogin2").onclick = () => view("login");
+$("tabS").onclick = () => { $("sem").value = $("em").value; msg("sres", "", ""); view("signup"); };
+$("tabL2").onclick = () => { $("em").value = $("sem").value; msg("lres", "", ""); view("login"); };
+$("toLogin").onclick = () => view("login");
+const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  EYEOFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+document.querySelectorAll("input[type=password]").forEach(i => {
+  const w = document.createElement("div"); w.className = "pwf"; i.before(w); w.append(i);
+  const b = document.createElement("button"); b.type = "button"; b.className = "eye"; b.innerHTML = EYE; b.setAttribute("aria-label", "إظهار كلمة المرور");
+  b.onclick = () => { const show = i.type === "password"; i.type = show ? "text" : "password"; b.innerHTML = show ? EYEOFF : EYE; b.setAttribute("aria-label", show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"); };
+  w.append(b);
+});
 $("forgot").onsubmit = async e => { e.preventDefault();
   const email = $("fem").value.trim();
   if (!email) return msg("fres", "اكتب بريدك الإلكتروني", "err");
