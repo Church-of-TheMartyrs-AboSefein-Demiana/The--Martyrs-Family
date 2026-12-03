@@ -87,7 +87,9 @@ async function onScan(text) {
   try {
     const d = await api({ action: "paycode", token, id, code }), who = d.name ? d.name + (d.cls ? " – " + d.cls : "") : "";
     if (bad(d)) return;
-    if (d.status === "ok") { beep(); show("✓ تم تسجيل الدفع: " + who, "ok"); tab = "p"; await refreshPaid(); }
+    if (d.status === "ok") { beep(); show("✓ تم تسجيل الدفع: " + who, "ok"); tab = "p";
+      if (!paid.some(x => x.code === code)) { const n = new Date(), p2 = v => String(v).padStart(2, "0"); paid.unshift({ code, name: d.name, cls: d.cls || "", time: n.getFullYear() + "-" + p2(n.getMonth() + 1) + "-" + p2(n.getDate()) + " " + p2(n.getHours()) + ":" + p2(n.getMinutes()), by: localStorage.getItem("tname") || "" }); }
+      draw(); refreshPaid(); }
     else if (d.status === "dup") show(who + " دفع بالفعل", "ok");
     else if (d.status === "unknown") show("الكود غير موجود في القائمة", "err");
     else if (d.status === "closed") show("الدفع مغلق لهذه الفعالية", "err");

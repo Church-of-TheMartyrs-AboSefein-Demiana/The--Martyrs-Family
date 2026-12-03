@@ -29,33 +29,49 @@
 <script src="config.js"></script><script src="common.js"></script>
 <script>
 const token = localStorage.getItem("token") || ""; if (!token) location.href = "teacher.html";
+// عرض فوري من آخر نسخة محفوظة، والتحديث من الشيت في الخلفية. التغييرات تظهر فورًا ثم تُحفظ في الخلفية.
+const CK = "evcache";
+let EVS = [], pending = 0, seq = 0;
+try { EVS = JSON.parse(localStorage.getItem(CK) || "[]"); } catch (e) {}
+const keep = () => { try { localStorage.setItem(CK, JSON.stringify(EVS)); } catch (e) {} };
+async function bg(job, undo) {
+  pending++; seq++;
+  try { await job(); } catch (x) { undo(); alert("تعذر حفظ التغيير. حاول مرة أخرى"); }
+  pending--; if (!pending) load();
+}
+function render() {
+  const box = $("evs"); box.textContent = "";
+  if (!EVS.length) return box.append(el("div", "empty", "لا توجد فعاليات بعد"));
+  EVS.forEach(ev => {
+    const c = el("div", "card"), on = ev.active === "1", paid = Number(ev.price) > 0;
+    c.append(el("span", "badge", icon(ev.type) + " " + ev.type + (on ? "" : " · الدفع مغلق")), el("h3", "", ev.title),
+      el("div", "meta", "📅 " + fmtDate(ev.date) + (ev.place ? " · 📍 " + ev.place : "")),
+      el("div", "price", paid ? ev.price + " جنيه" : "مجانية"));
+    if (ev.details) c.append(el("p", "details", ev.details));
+    c.append(el("div", "meta", "✅ عدد الدافعين: " + (ev.count || 0) + (paid ? " · الإجمالي: " + ev.total + " جنيه" : "")));
+    const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 مسح كود من دفع"), b2 = el("button", "sm sec", on ? "إغلاق الدفع" : "إعادة فتح الدفع"), b3 = el("button", "sm sec danger", "🗑️ حذف الفعالية"), b4 = el("button", "sm sec", "✏️ تعديل");
+    b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
+    b2.onclick = () => {
+      const old = ev.active; ev.active = on ? "0" : "1"; keep(); render();
+      bg(async () => { const d = await api({ action: "toggle", token, id: ev.id }); if (d.status !== "ok") throw 0; }, () => { ev.active = old; keep(); render(); });
+    };
+    b3.onclick = () => {
+      if (!confirm('حذف الفعالية "' + ev.title + '"؟' + (ev.count ? "\n\nيوجد بها " + ev.count + " سجل دفع. ستبقى في جدول المدفوعات." : "") + "\n\nلا يمكن التراجع عن هذا.")) return;
+      const i = EVS.indexOf(ev); EVS.splice(i, 1); keep(); render();
+      bg(async () => { const d = await api({ action: "deleteEvent", token, id: ev.id }); if (d.status !== "ok") throw 0; }, () => { EVS.splice(i, 0, ev); keep(); render(); });
+    };
+    b4.onclick = () => { setMode(ev); $("evForm").classList.remove("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
+    r.append(b1, b4, b2, b3); c.append(r); box.append(c);
+  });
+}
 async function load() {
-  const box = $("evs"); box.textContent = "جارٍ التحميل...";
+  const my = ++seq;
   try {
     const d = await api({ action: "events", token });
     if (d.status === "badtoken") { localStorage.removeItem("token"); return location.href = "teacher.html"; }
-    const list = d.events || []; box.textContent = "";
-    if (!list.length) return box.append(el("div", "empty", "لا توجد فعاليات بعد"));
-    list.forEach(ev => {
-      const c = el("div", "card"), on = ev.active === "1", paid = Number(ev.price) > 0;
-      c.append(el("span", "badge", icon(ev.type) + " " + ev.type + (on ? "" : " · الدفع مغلق")), el("h3", "", ev.title),
-        el("div", "meta", "📅 " + fmtDate(ev.date) + (ev.place ? " · 📍 " + ev.place : "")),
-        el("div", "price", paid ? ev.price + " جنيه" : "مجانية"));
-      if (ev.details) c.append(el("p", "details", ev.details));
-      c.append(el("div", "meta", "✅ عدد الدافعين: " + (ev.count || 0) + (paid ? " · الإجمالي: " + ev.total + " جنيه" : "")));
-      const r = el("div", "btns"), b1 = el("a", "btn sm", "📷 مسح كود من دفع"), b2 = el("button", "sm sec", on ? "إغلاق الدفع" : "إعادة فتح الدفع"), b3 = el("button", "sm sec danger", "🗑️ حذف الفعالية"), b4 = el("button", "sm sec", "✏️ تعديل");
-      b1.href = "eventscan.html?id=" + encodeURIComponent(ev.id); b1.style.margin = "0"; b1.style.width = "auto";
-      b2.onclick = async () => { b2.disabled = true; await api({ action: "toggle", token, id: ev.id }); load(); };
-      b3.onclick = async () => {
-        if (!confirm('حذف الفعالية "' + ev.title + '"؟' + (ev.count ? "\n\nيوجد بها " + ev.count + " سجل دفع. ستبقى في جدول المدفوعات." : "") + "\n\nلا يمكن التراجع عن هذا.")) return;
-        b3.disabled = true;
-        try { const d = await api({ action: "deleteEvent", token, id: ev.id }); if (d.status !== "ok") throw 0; load(); }
-        catch (x) { b3.disabled = false; alert("تعذر حذف الفعالية. حاول مرة أخرى"); }
-      };
-      b4.onclick = () => { setMode(ev); $("evForm").classList.remove("hide"); $("evForm").scrollIntoView({ behavior: "smooth" }); };
-      r.append(b1, b4, b2, b3); c.append(r); box.append(c);
-    });
-  } catch (e) { box.textContent = "تعذر التحميل. حاول مرة أخرى"; }
+    if (my !== seq || pending) return;
+    EVS = d.events || []; keep(); render();
+  } catch (e) { if (!EVS.length) $("evs").textContent = "تعذر التحميل. حاول مرة أخرى"; }
 }
 let editId = null;
 function setMode(ev) {
@@ -85,17 +101,24 @@ $("saveEv").onclick = async () => {
   const body = { token, type: v("t_type"), title: v("t_title"), date: v("t_date"), place: v("t_place"), price: v("t_price") || "0", details: v("t_details") };
   try {
     if (editId) {
-      const d = await post({ action: "updateEvent", id: editId, ...body });
-      if (d.status !== "ok") throw 0;
-      setMode(null); $("evForm").classList.add("hide"); load();
+      const ev = EVS.find(x => x.id === editId), id = editId;
+      if (ev) {
+        const old = { ...ev };
+        Object.assign(ev, { type: body.type, title: body.title, date: body.date, place: body.place, price: body.price, details: body.details });
+        ev.total = (ev.count || 0) * (Number(body.price) || 0); keep(); render();
+        bg(async () => { const d = await post({ action: "updateEvent", id, ...body }); if (d.status !== "ok") throw 0; }, () => { Object.assign(ev, old); keep(); render(); });
+      } else { const d = await post({ action: "updateEvent", id, ...body }); if (d.status !== "ok") throw 0; load(); }
+      setMode(null); $("evForm").classList.add("hide");
     } else {
       const d = await post({ action: "createEvent", ...body });
       if (d.status !== "ok") throw 0;
-      setMode(null); e.className = "msg ok"; e.textContent = "✓ تم حفظ الفعالية"; load();
+      EVS.unshift({ id: d.id, type: body.type, title: body.title, date: body.date, place: body.place, price: body.price, details: body.details, active: "1", count: 0, total: 0, by: "" });
+      keep(); render(); setMode(null); e.className = "msg ok"; e.textContent = "✓ تم حفظ الفعالية"; load();
     }
   } catch (x) { e.className = "msg err"; e.textContent = "حدث خطأ. حاول مرة أخرى"; }
   $("saveEv").disabled = false;
 };
+if (EVS.length) render(); else $("evs").textContent = "جارٍ التحميل...";
 load();
 </script>
 </body>
