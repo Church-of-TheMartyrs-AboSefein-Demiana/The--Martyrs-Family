@@ -77,7 +77,7 @@ async function finish(user, out) {
   await fauth.signOut();
   if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; $("spw").value = ""; msg("lres", "", ""); msg("sres", "", ""); menu(d.name); }
   else if (d.status === "notteacher") msg(out, "هذا البريد غير مسجل كمعلم. تواصل مع المسؤول", "err");
-  else msg(out, "تعذر تسجيل الدخول. حاول مرة أخرى", "err");
+  else msg(out, "تعذر تسجيل الدخول. حاول مرة أخرى" + (d && d.why ? " [" + d.why + "]" : " [old script?]"), "err");
 }
 $("login").onsubmit = async e => { e.preventDefault();
   const email = $("em").value.trim(), password = $("pw").value;
