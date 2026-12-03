@@ -37,7 +37,7 @@
   </form>
   <form class="card hide" id="signup" onsubmit="return false">
     <h2>إنشاء حساب</h2>
-    <p class="meta center">استخدم نفس البريد الذي سجّله المسؤول لك. سنرسل لك رسالة لتأكيد البريد</p>
+    <p class="meta center">استخدم نفس البريد الذي سجّله المسؤول لك.</p>
     <label for="sem">البريد الإلكتروني</label>
     <input id="sem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
     <label for="spw">كلمة المرور (6 أحرف على الأقل)</label>
@@ -70,22 +70,20 @@ async function check() {
     localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login");
   } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", NET, "err"); } }
 }
+async function finish(user, out) {
+  const idToken = await user.getIdToken(), d = await post({ action: "login", idToken });
+  await fauth.signOut();
+  if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; $("spw").value = ""; msg("lres", "", ""); msg("sres", "", ""); menu(d.name); }
+  else if (d.status === "notteacher") msg(out, "هذا البريد غير مسجل كمعلم. تواصل مع المسؤول", "err");
+  else msg(out, "تعذر تسجيل الدخول. حاول مرة أخرى", "err");
+}
 $("login").onsubmit = async e => { e.preventDefault();
   const email = $("em").value.trim(), password = $("pw").value;
   if (!email || !password) return msg("lres", "اكتب بريدك الإلكتروني وكلمة المرور", "err");
   $("enter").disabled = true; msg("lres", "جارٍ تسجيل الدخول...", "");
   try {
     const cred = await fauth.signInWithEmailAndPassword(email, password);
-    if (!cred.user.emailVerified) {
-      await cred.user.sendEmailVerification().catch(() => {}); await fauth.signOut();
-      msg("lres", "لم يتم تأكيد بريدك بعد. أرسلنا لك رسالة تأكيد، افتح الرابط ثم سجّل الدخول", "err");
-    } else {
-      const idToken = await cred.user.getIdToken(), d = await post({ action: "login", idToken });
-      await fauth.signOut();
-      if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; msg("lres", "", ""); menu(d.name); }
-      else if (d.status === "notteacher") msg("lres", "هذا البريد غير مسجل كمعلم. تواصل مع المسؤول", "err");
-      else msg("lres", "تعذر تسجيل الدخول. حاول مرة أخرى", "err");
-    }
+    await finish(cred.user, "lres");
   } catch (err) {
     const c = err && err.code || "";
     if (c === "auth/too-many-requests") msg("lres", "محاولات خاطئة كثيرة. حاول مرة أخرى بعد قليل", "err");
@@ -111,9 +109,7 @@ $("signup").onsubmit = async e => { e.preventDefault();
   $("createAcc").disabled = true; msg("sres", "جارٍ إنشاء الحساب...", "");
   try {
     const cred = await fauth.createUserWithEmailAndPassword(email, password);
-    await cred.user.sendEmailVerification(); await fauth.signOut();
-    $("em").value = email; $("pw").value = ""; view("login");
-    msg("lres", "✓ تم إنشاء الحساب. أرسلنا رسالة تأكيد إلى بريدك، افتح الرابط ثم سجّل الدخول (راجع الرسائل غير المرغوب فيها)", "ok");
+    await finish(cred.user, "sres");
   } catch (err) {
     const c = err && err.code || "";
     if (c === "auth/weak-password") msg("sres", "كلمة المرور قصيرة (6 أحرف على الأقل)", "err");
