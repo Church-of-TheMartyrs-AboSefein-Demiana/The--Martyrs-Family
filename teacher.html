@@ -96,12 +96,23 @@ $("toForgot").onclick = () => { $("fem").value = $("em").value; msg("fres", "", 
 $("toSignup").onclick = () => { $("sem").value = $("em").value; msg("sres", "", ""); view("signup"); };
 $("toLogin").onclick = $("toLogin2").onclick = () => view("login");
 $("forgot").onsubmit = async e => { e.preventDefault();
-  const email = $("fem").value.trim(); if (!email) return msg("fres", "اكتب بريدك الإلكتروني", "err");
-  $("sendCode").disabled = true; msg("fres", "جارٍ الإرسال...", "");
-  try { await fauth.sendPasswordResetEmail(email); }
-  catch (err) { if (err && err.code === "auth/network-request-failed") { $("sendCode").disabled = false; return msg("fres", NET, "err"); } }
-  $("sendCode").disabled = false;
-  msg("fres", "إذا كان هذا البريد مسجلاً لدينا، فقد أرسلنا إليه رابط إعادة تعيين كلمة المرور. تحقق من صندوق الوارد ومجلد الرسائل غير المرغوب فيها", "ok");
+  const email = $("fem").value.trim();
+  if (!email) return msg("fres", "اكتب بريدك الإلكتروني", "err");
+  $("sendCode").disabled = true;
+  msg("fres", "جارٍ الإرسال...", "");
+  try {
+    await fauth.sendPasswordResetEmail(email);
+    msg("fres", "تم قبول طلب إعادة التعيين. تحقق من صندوق الوارد ومجلد الرسائل غير المرغوب فيها، وتأكد من صحة البريد الإلكتروني.", "ok");
+  } catch (err) {
+    const c = err && err.code || "";
+    if (c === "auth/network-request-failed") msg("fres", NET, "err");
+    else if (c === "auth/invalid-email") msg("fres", "صيغة البريد الإلكتروني غير صحيحة.", "err");
+    else if (c === "auth/too-many-requests") msg("fres", "طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.", "err");
+    else if (c === "auth/operation-not-allowed") msg("fres", "إعادة تعيين كلمة المرور غير مفعّلة في إعدادات Firebase Authentication.", "err");
+    else msg("fres", "لم يتم إرسال الطلب. رمز الخطأ: " + c + (err && err.message ? " — " + err.message : ""), "err");
+  } finally {
+    $("sendCode").disabled = false;
+  }
 };
 $("signup").onsubmit = async e => { e.preventDefault();
   const email = $("sem").value.trim(), password = $("spw").value;
