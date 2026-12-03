@@ -8,6 +8,8 @@
 <title>أسرة الشهداء</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>if (localStorage.getItem("token")) document.documentElement.classList.add("auth");</script>
 </head>
 <body>
@@ -20,27 +22,29 @@
     <label for="pw">كلمة المرور</label>
     <input id="pw" type="password" autocomplete="current-password" dir="ltr">
     <button id="enter" type="submit">تسجيل الدخول</button>
-    <button type="button" class="link" id="toForgot">نسيت كلمة المرور؟ / أول مرة؟ أنشئ كلمة مرور</button>
+    <button type="button" class="link" id="toForgot">نسيت كلمة المرور؟</button>
+    <button type="button" class="link" id="toSignup">أول مرة؟ أنشئ حسابًا</button>
     <div id="lres" class="msg"></div>
   </form>
   <form class="card hide" id="forgot" onsubmit="return false">
-    <h2>إنشاء / إعادة تعيين كلمة المرور</h2>
-    <div id="step1">
-      <p class="meta center">اكتب بريدك الإلكتروني المسجل وسنرسل لك رمزًا من 6 أرقام</p>
-      <label for="fem">البريد الإلكتروني</label>
-      <input id="fem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
-      <button id="sendCode" type="submit">إرسال الرمز</button>
-    </div>
-    <div id="step2" class="hide">
-      <p class="meta center">تم إرسال الرمز إلى بريدك الإلكتروني (راجع البريد المزعج إن لم تجده)</p>
-      <label for="code">الرمز</label>
-      <input id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6">
-      <label for="np">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
-      <input id="np" type="password" autocomplete="new-password" dir="ltr">
-      <button id="saveNp" type="submit">حفظ كلمة المرور</button>
-    </div>
+    <h2>إعادة تعيين كلمة المرور</h2>
+    <p class="meta center">اكتب بريدك الإلكتروني المسجل وسنرسل لك رابطًا لإعادة تعيين كلمة المرور</p>
+    <label for="fem">البريد الإلكتروني</label>
+    <input id="fem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
+    <button id="sendCode" type="submit">إرسال الرابط</button>
     <button type="button" class="link" id="toLogin">→ العودة لتسجيل الدخول</button>
     <div id="fres" class="msg"></div>
+  </form>
+  <form class="card hide" id="signup" onsubmit="return false">
+    <h2>إنشاء حساب</h2>
+    <p class="meta center">استخدم نفس البريد الذي سجّله المسؤول لك. سنرسل لك رسالة لتأكيد البريد</p>
+    <label for="sem">البريد الإلكتروني</label>
+    <input id="sem" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
+    <label for="spw">كلمة المرور (6 أحرف على الأقل)</label>
+    <input id="spw" type="password" autocomplete="new-password" dir="ltr">
+    <button id="createAcc" type="submit">إنشاء الحساب</button>
+    <button type="button" class="link" id="toLogin2">→ العودة لتسجيل الدخول</button>
+    <div id="sres" class="msg"></div>
   </form>
   <div id="menu" class="hide">
     <p class="title" id="hi"></p>
@@ -53,52 +57,71 @@
 </main>
 <script src="config.js"></script><script src="common.js"></script>
 <script>
-let token = localStorage.getItem("token") || "", fEmail = "";
+let token = localStorage.getItem("token") || "";
+firebase.initializeApp(FIREBASE_CONFIG); const fauth = firebase.auth(); fauth.languageCode = "ar";
 const msg = (id, t, c) => { $(id).className = "msg " + c; $(id).textContent = t; };
-const view = v => (document.documentElement.classList.remove("auth"), ["login", "forgot", "menu"]).forEach(x => $(x).classList.toggle("hide", x !== v));
+const view = v => (document.documentElement.classList.remove("auth"), ["login", "forgot", "signup", "menu"]).forEach(x => $(x).classList.toggle("hide", x !== v));
+const NET = "تعذر الاتصال. تأكد من الإنترنت";
 function menu(name) { localStorage.setItem("tname", name); const hi = $("hi"); hi.textContent = "أهلاً، "; const n = document.createElement("span"); n.className = "tname"; n.textContent = name; hi.append(n, " 👋"); view("menu"); }
 async function check() {
   try {
     const d = await api({ action: "ping", token });
     if (d.status === "ok") return menu(d.name);
     localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login");
-  } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", "تعذر الاتصال. تأكد من الإنترنت", "err"); } }
+  } catch (e) { if (!localStorage.getItem("tname")) { view("login"); msg("lres", NET, "err"); } }
 }
 $("login").onsubmit = async e => { e.preventDefault();
   const email = $("em").value.trim(), password = $("pw").value;
   if (!email || !password) return msg("lres", "اكتب بريدك الإلكتروني وكلمة المرور", "err");
   $("enter").disabled = true; msg("lres", "جارٍ تسجيل الدخول...", "");
   try {
-    const d = await post({ action: "login", email, password });
-    if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; msg("lres", "", ""); menu(d.name); }
-    else if (d.status === "locked") msg("lres", "محاولات خاطئة كثيرة. حاول مرة أخرى بعد 15 دقيقة", "err");
-    else msg("lres", "البريد الإلكتروني أو كلمة المرور غير صحيحة. إن كانت هذه أول مرة، اضغط \"نسيت كلمة المرور\" لإنشاء كلمة مرور", "err");
-  } catch (e) { msg("lres", "تعذر الاتصال. تأكد من الإنترنت", "err"); }
+    const cred = await fauth.signInWithEmailAndPassword(email, password);
+    if (!cred.user.emailVerified) {
+      await cred.user.sendEmailVerification().catch(() => {}); await fauth.signOut();
+      msg("lres", "لم يتم تأكيد بريدك بعد. أرسلنا لك رسالة تأكيد، افتح الرابط ثم سجّل الدخول", "err");
+    } else {
+      const idToken = await cred.user.getIdToken(), d = await post({ action: "login", idToken });
+      await fauth.signOut();
+      if (d.status === "ok") { token = d.token; localStorage.setItem("token", token); $("pw").value = ""; msg("lres", "", ""); menu(d.name); }
+      else if (d.status === "notteacher") msg("lres", "هذا البريد غير مسجل كمعلم. تواصل مع المسؤول", "err");
+      else msg("lres", "تعذر تسجيل الدخول. حاول مرة أخرى", "err");
+    }
+  } catch (err) {
+    const c = err && err.code || "";
+    if (c === "auth/too-many-requests") msg("lres", "محاولات خاطئة كثيرة. حاول مرة أخرى بعد قليل", "err");
+    else if (/^auth\/(invalid-credential|user-not-found|wrong-password|invalid-email|invalid-login-credentials)$/.test(c)) msg("lres", "البريد الإلكتروني أو كلمة المرور غير صحيحة. إن كانت هذه أول مرة، اضغط \"أول مرة؟ أنشئ حسابًا\"", "err");
+    else msg("lres", NET, "err");
+  }
   $("enter").disabled = false;
 };
-$("toForgot").onclick = () => { $("fem").value = $("em").value; $("step1").classList.remove("hide"); $("step2").classList.add("hide"); msg("fres", "", ""); view("forgot"); };
-$("toLogin").onclick = () => view("login");
+$("toForgot").onclick = () => { $("fem").value = $("em").value; msg("fres", "", ""); view("forgot"); };
+$("toSignup").onclick = () => { $("sem").value = $("em").value; msg("sres", "", ""); view("signup"); };
+$("toLogin").onclick = $("toLogin2").onclick = () => view("login");
 $("forgot").onsubmit = async e => { e.preventDefault();
-  const step2 = !$("step2").classList.contains("hide");
+  const email = $("fem").value.trim(); if (!email) return msg("fres", "اكتب بريدك الإلكتروني", "err");
+  $("sendCode").disabled = true; msg("fres", "جارٍ الإرسال...", "");
+  try { await fauth.sendPasswordResetEmail(email); }
+  catch (err) { if (err && err.code === "auth/network-request-failed") { $("sendCode").disabled = false; return msg("fres", NET, "err"); } }
+  $("sendCode").disabled = false;
+  msg("fres", "إذا كان هذا البريد مسجلاً لدينا، فقد أرسلنا إليه رابط إعادة تعيين كلمة المرور. تحقق من صندوق الوارد ومجلد الرسائل غير المرغوب فيها", "ok");
+};
+$("signup").onsubmit = async e => { e.preventDefault();
+  const email = $("sem").value.trim(), password = $("spw").value;
+  if (!email || !password) return msg("sres", "اكتب بريدك الإلكتروني وكلمة المرور", "err");
+  $("createAcc").disabled = true; msg("sres", "جارٍ إنشاء الحساب...", "");
   try {
-    if (!step2) {
-      fEmail = $("fem").value.trim(); if (!fEmail) return msg("fres", "اكتب بريدك الإلكتروني", "err");
-      $("sendCode").disabled = true; msg("fres", "جارٍ الإرسال...", "");
-      const d = await post({ action: "forgot", email: fEmail });
-      $("sendCode").disabled = false;
-      if (d.status !== "ok") return msg("fres", "حدث خطأ. حاول مرة أخرى", "err");
-      $("step1").classList.add("hide"); $("step2").classList.remove("hide"); msg("fres", "", "");
-    } else {
-      const code = $("code").value.trim(), password = $("np").value;
-      if (!code || !password) return msg("fres", "اكتب الرمز وكلمة المرور الجديدة", "err");
-      $("saveNp").disabled = true;
-      const d = await post({ action: "reset", email: fEmail, code, password });
-      $("saveNp").disabled = false;
-      if (d.status === "ok") { $("em").value = fEmail; $("pw").value = ""; $("code").value = ""; $("np").value = ""; view("login"); msg("lres", "✓ تم حفظ كلمة المرور. سجّل الدخول الآن", "ok"); }
-      else if (d.status === "weak") msg("fres", "كلمة المرور قصيرة (6 أحرف على الأقل)", "err");
-      else msg("fres", "الرمز غير صحيح أو منتهي الصلاحية", "err");
-    }
-  } catch (e) { $("sendCode").disabled = false; $("saveNp").disabled = false; msg("fres", "تعذر الاتصال. تأكد من الإنترنت", "err"); }
+    const cred = await fauth.createUserWithEmailAndPassword(email, password);
+    await cred.user.sendEmailVerification(); await fauth.signOut();
+    $("em").value = email; $("pw").value = ""; view("login");
+    msg("lres", "✓ تم إنشاء الحساب. أرسلنا رسالة تأكيد إلى بريدك، افتح الرابط ثم سجّل الدخول (راجع الرسائل غير المرغوب فيها)", "ok");
+  } catch (err) {
+    const c = err && err.code || "";
+    if (c === "auth/weak-password") msg("sres", "كلمة المرور قصيرة (6 أحرف على الأقل)", "err");
+    else if (c === "auth/email-already-in-use") msg("sres", "هذا البريد لديه حساب بالفعل. سجّل الدخول أو اضغط \"نسيت كلمة المرور\"", "err");
+    else if (c === "auth/invalid-email") msg("sres", "البريد الإلكتروني غير صحيح", "err");
+    else msg("sres", NET, "err");
+  }
+  $("createAcc").disabled = false;
 };
 $("out").onclick = () => { localStorage.removeItem("token"); localStorage.removeItem("tname"); token = ""; view("login"); };
 if (token) { const tn = localStorage.getItem("tname"); if (tn) menu(tn); check(); }
