@@ -32,12 +32,14 @@ const token = localStorage.getItem("token") || ""; if (!token) location.href = "
 function draw() {
   const f = $("cls").value;
   $("cards").innerHTML = "";
+  let pg = null, n = 0;
   kids.filter(k => !f || k.cls === f).forEach(k => {
+    if (n++ % 9 === 0) { pg = document.createElement("div"); pg.className = "pg"; $("cards").appendChild(pg); } // 9 كروت في كل صفحة A4
     const c = document.createElement("div"); c.className = "idcard";
     c.innerHTML = '<div class="ch">✝ كنيسة القديس أبو سيفين والقديسة دميانة<br><small>أسرة الشهداء</small></div><div class="q"></div><div class="nm"></div><small class="cl"></small>';
     c.querySelector(".nm").textContent = k.name;
     c.querySelector(".cl").textContent = k.cls;
-    $("cards").appendChild(c);
+    pg.appendChild(c);
     new QRCode(c.querySelector(".q"), { text: k.code, width: 130, height: 130 });
   });
 }
