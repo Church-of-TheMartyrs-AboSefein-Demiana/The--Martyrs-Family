@@ -168,3 +168,18 @@ a.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none}
   .idcard .nm{font-size:12px;line-height:1.25}
   .idcard .cl{font-size:10px}
 }
+
+/* أزرار الكارت الواحد (على الشاشة فقط) */
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.acts button{width:auto;margin:0;padding:8px 10px;font-size:13px}
+@media print{
+  .acts{display:none!important}
+  body.one .pg{display:none}
+  body.one .pg.has{display:grid}
+  body.one .pg.has .idcard{display:none}
+  body.one .pg.has .idcard.sel{display:flex}
+}
+
+.manual{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.manual input{flex:1;min-width:0;margin:0}
+.manual button{width:auto;margin:0;padding:0 18px}

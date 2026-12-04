@@ -68,7 +68,12 @@ function draw() {
     });
   } else {
     if (!nl.length) return box.append(el("div", "empty", !roster.length ? "لا يوجد طلاب" : roster.some(k => !codes.has(k.code)) ? "لا توجد نتائج" : "الجميع حاضرون ✓"));
-    nl.forEach(k => { const r = el("div", "row"), t = el("div", "", k.name); t.append(el("div", "meta", k.cls || "")); r.append(t); box.append(r); });
+    nl.forEach(k => {
+      const r = el("div", "row"), t = el("div", "", k.name), b = el("button", "sm", "✓ تسجيل حضور");
+      t.append(el("div", "meta", k.cls || ""));
+      b.onclick = async () => { b.disabled = true; b.textContent = "..."; const ok = await record(k.code, true); if (!ok) { b.disabled = false; b.textContent = "✓ تسجيل حضور"; } };
+      r.append(t, b); box.append(r);
+    });
   }
 }
 async function undo(x, b) {
@@ -82,13 +87,13 @@ async function undo(x, b) {
   const v = document.querySelector("#reader video"); if (v && v.paused) v.play().catch(() => {});
 }
 
-async function onScan(text) {
-  if (busy) return;
-  if (SCRIPT_URL.includes("PASTE_YOUR")) return show("لم يتم تحديث config.js برابط السكريبت", "err");
-  const code = extractCode(text);
-  if (!code) return show("هذا ليس كودًا", "err");
-  if (code === lastName && Date.now() - lastTime < 4000) return;
-  lastName = code; lastTime = Date.now(); busy = true;
+async function onScan(text) { const code = extractCode(text); if (!code) return show("هذا ليس كودًا", "err"); return record(code, false); }
+// تسجيل حضور بالكود (من الكاميرا، أو كتابة الكود، أو زر بجانب اسم الطفل)
+async function record(code, manual) {
+  if (busy) return false;
+  if (SCRIPT_URL.includes("PASTE_YOUR")) { show("لم يتم تحديث config.js برابط السكريبت", "err"); return false; }
+  if (!manual && code === lastName && Date.now() - lastTime < 4000) return false;
+  lastName = code; lastTime = Date.now(); busy = true; let ok = false;
   try {
     const r = await fetch(SCRIPT_URL + "?token=" + encodeURIComponent(token) + "&code=" + encodeURIComponent(code));
     const d = await r.json();
@@ -96,7 +101,7 @@ async function onScan(text) {
     if (d.status === "ok") {
       beep(); show("✓ تم التسجيل: " + who, "ok");
       if (!present.some(x => x.code === code)) present.push({ code, name: d.name, cls: d.cls || "", time: pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()), by: tn || "" });
-      draw(); refreshToday();
+      draw(); refreshToday(); ok = true;
     }
     else if (d.status === "dup") show(who + " تم تسجيله اليوم بالفعل", "ok");
     else if (d.status === "unknown") show("الكود غير موجود في القائمة", "err");
@@ -104,8 +109,15 @@ async function onScan(text) {
     else if (d.status === "notthursday") show("تسجيل الحضور متاح أيام الخميس فقط", "err");
     else show("حدث خطأ. حاول مرة أخرى", "err");
   } catch (e) { show("تأكد من الإنترنت وحاول مرة أخرى", "err"); }
-  busy = false;
+  busy = false; return ok;
 }
+$("mcGo").onclick = async () => {
+  const code = $("mc").value.trim().replace(/\D/g, "");
+  if (!code) return show("اكتب كود الطفل", "err");
+  $("mcGo").disabled = true; const ok = await record(code, true); $("mcGo").disabled = false;
+  if (ok) $("mc").value = "";
+};
+$("mc").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("mcGo").click(); } };
 
 async function startScanner() {
   loadData();
